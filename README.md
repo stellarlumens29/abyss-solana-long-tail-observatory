@@ -3,6 +3,12 @@
 An entry for the CoinGecko API × Superteam **“Long Tail: Analytics, Data & Media”**
 hackathon (1–15 December 2026).
 
+**▶ Live app: <https://abyss-observatory.internal-stygimoloch.workers.dev>**
+(temporary Cloudflare deployment — see *Deployment* below)
+**Demo video:** in the submission package (`abyss-demo-video.mp4`, ~1 minute).
+**User guide (Bahasa Indonesia):** `cara-pakai-abyss.md` in the submission package,
+plus an in-app **? HOW TO USE** panel narrated by Gekko.
+
 ## The concept
 
 Every other entry is a dashboard. ABYSS is a place.
@@ -60,13 +66,35 @@ no flat shapes anywhere:
   dependency. Geometries are shared, labels and pick-proxies render only
   when needed, and the pixel ratio is capped for smooth frame rates.
 
-### Phase 3 (planned)
+### Phase 3 — the finished product (done)
 
-Fossil Time Machine (day slider replaying historical CoinGecko data),
-Expedition tagging with an auto-written journal, the Daily Deep-Dive Report
-(shareable poster: brightest creature + newest fossil), GeckoTerminal
-pool/liquidity per creature, public deployment, public GitHub, and the
-≤3-minute demo video.
+- **Fossil Time Machine** — a day slider (7 days ago → today) replays every
+  creature's glow, anomaly score, price and dying state for past days. The
+  self-hosted server persists a **real snapshot once per day**
+  (`data/snapshots/`, served by `GET /api/history`); days without a stored
+  snapshot are **backfilled** from each creature's real 7-day CoinGecko
+  price/volume series, and the UI labels every day honestly as
+  `SNAPSHOT` or `BACKFILL` — never pretending a reconstruction is a recording.
+- **Expedition Journal** — tag any creature from its data panel
+  (localStorage, no account) and Gekko auto-writes its field notes from the
+  real numbers: price and weekly change, volume trend vs its own baseline
+  (e.g. “from 0.43x to 2.69x”), evolution stage, sinking warnings, and pool
+  liquidity.
+- **Daily Deep-Dive Report** — `GET /report` renders a shareable poster from
+  live data (brightest creature, Rex's top-5 sonar board, newest fossil) and
+  `GET /report.svg` serves the same poster as a downloadable SVG image. The
+  official CoinGecko attribution sits **on the poster itself**.
+- **GeckoTerminal liquidity** — enriched creatures carry their top Solana
+  pool (name, DEX, liquidity, 24h pool volume) from CoinGecko's on-chain
+  (GeckoTerminal) endpoints, shown in the data panel with the required
+  “On-chain data provided by GeckoTerminal” text + official GT lockup.
+- **Gekko's help** — a first-visit guided intro (**? HOW TO USE**) explains
+  diving, the depth meter and zones, how to read a creature, sonar, tagging,
+  the time machine, and the report — in plain steps.
+- **Deployment** — see below. The public URL runs a Cloudflare Worker
+  edition (`worker/worker.js`) with identical UI and logic; enrichment is
+  lighter there (top candidates only) because of free-tier per-request
+  fetch budgets, and its data note says so.
 
 ## Data — CoinGecko API usage
 
@@ -76,7 +104,9 @@ the browser.
 | Endpoint | Use |
 |---|---|
 | `GET /coins/markets?category=solana-ecosystem&sparkline=true&price_change_percentage=24h,7d` | the creature population: price, volume, market cap, rank, sparklines |
-| `GET /coins/{id}/market_chart?days=7` | each promising creature's own volume history → anomaly vs its own baseline, evolution stage, dying detection |
+| `GET /coins/{id}/market_chart?days=7` | each promising creature's own volume history → anomaly vs its own baseline, evolution stage, dying detection, backfill series |
+| `GET /coins/{id}` (platforms only) | the token's Solana contract address for pool lookup |
+| `GET /onchain/networks/solana/tokens/{address}/pools` | GeckoTerminal pool data: top pool by liquidity, DEX, reserve, 24h pool volume |
 
 Responses are cached on disk (`.cache/`, 10 min for markets, 12 h for history)
 to respect rate limits. Anomaly scoring: with history, the score is centred on
@@ -103,9 +133,10 @@ and API Terms:
   recoloured, redrawn, or obscured.
 - The data panel, close to the data set, credits **“Price data by
   CoinGecko”** with a link.
-- GeckoTerminal on-chain/pool data, when shown in phase 2, will carry
+- GeckoTerminal on-chain/pool data in the creature panel carries
   “On-chain data provided by GeckoTerminal” plus the official GT lockup,
-  per the same guide.
+  per the same guide; the Daily Deep-Dive poster carries both attributions
+  on the poster itself.
 - Nothing in ABYSS suggests endorsement or sponsorship: ABYSS is an
   independent hackathon project, **not endorsed or sponsored by CoinGecko**,
   and the app says so in the data panel.
@@ -124,4 +155,26 @@ node server.js          # zero dependencies, Node >= 18
 ```
 
 Health check: `GET /api/health` → `{ ok, keyInstalled }` (never the key).
-Ocean data: `GET /api/ocean`.
+Ocean data: `GET /api/ocean`. History: `GET /api/history`.
+Daily poster: `GET /report` (HTML) and `GET /report.svg` (image).
+
+## Deployment
+
+The public URL is a **temporary Cloudflare Worker deployment**
+(`wrangler deploy --temporary`, no account): it stays live for 60 minutes
+unless the throwaway account is claimed — claiming it (one click on the
+claim link by the project owner) makes it permanent. Everything needed to
+redeploy is in the repo:
+
+```bash
+node scripts/build-deploy.mjs   # injects the key from .env into .deploy/ (gitignored, never committed)
+cd .deploy && npx wrangler@latest deploy --temporary
+# note: on some networks Node needs NODE_OPTIONS=--dns-result-order=ipv4first for wrangler's fetch
+```
+
+The Worker serves `public/` as static assets and runs the same data logic
+server-side; the key exists only inside the deployed Worker bundle and the
+local `.env` — verified absent from the page source, all JS, and every API
+response on the public URL. The self-hosted `server.js` edition is the
+full-fidelity version (36 history-enriched creatures, 35 with pool data,
+real daily snapshots).
