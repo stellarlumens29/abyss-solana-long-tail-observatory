@@ -21,6 +21,18 @@
   .stats{display:flex;gap:10px;pointer-events:auto}
   .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:118px}
   .stat b{display:block;font-size:17px;color:#fff} .stat i{font-style:normal;font-size:10.5px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+  #attribution{margin-top:10px;display:inline-flex;align-items:center;gap:9px;background:#f4fbf6;border-radius:10px;
+    padding:7px 12px;pointer-events:auto;box-shadow:0 2px 18px rgba(0,0,0,.35)}
+  #attribution span{font-size:13px;font-weight:600;color:#0d1217;letter-spacing:.02em}
+  #attribution img{display:block}
+  .panelAttr{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--dim)}
+  .panelAttr a{color:var(--accent);text-decoration:none;font-weight:700}
+  .nameplate{flex:none;width:104px;text-align:center}
+  .nameplate .tag{display:inline-block;border:1.5px solid var(--accent);color:var(--accent);border-radius:999px;
+    padding:7px 13px;font-weight:800;letter-spacing:.18em;font-size:13px;background:rgba(0,232,135,.07)}
+  .nameplate .role{display:block;margin-top:6px;font-size:9.5px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;line-height:1.5}
+  .nameplate.rex .tag{border-color:#b18cff;color:#cdb2ff;background:rgba(150,90,255,.08)}
+  #bubble b.gekko{color:var(--accent)} #bubble b.rex{color:#cdb2ff}
   #badge{font-weight:700;color:#02120b;background:var(--accent);border-radius:999px;padding:2px 10px;font-size:11px;letter-spacing:.08em}
   #badge.sample{background:#ffb020}
   .zones{position:fixed;left:14px;top:110px;z-index:4;pointer-events:none;font-size:10.5px;letter-spacing:.18em;color:rgba(160,220,200,.55);text-transform:uppercase}
@@ -66,7 +78,13 @@
 <header>
   <div>
     <h1>ABY<span>SS</span></h1>
-    <div class="sub">Solana Long Tail Observatory · powered by CoinGecko</div>
+    <div class="sub">Solana Long Tail Observatory</div>
+    <div id="attribution">
+      <span>Powered by</span>
+      <a href="https://www.coingecko.com/en/api?utm_source=abyss&utm_medium=referral" target="_blank" rel="noopener" aria-label="CoinGecko API">
+        <img src="/brand/coingecko-api-lockup.svg" alt="CoinGecko API" height="22">
+      </a>
+    </div>
   </div>
   <div class="stats">
     <div class="stat"><i>Data</i><b><span id="badge">…</span></b></div>
@@ -85,24 +103,8 @@
 </aside>
 
 <div id="guide">
-  <div id="bubble"><b>Gekko, your guide:</b> “Welcome to the Abyss. Below the sunlight zone, a hundred Solana tokens glow in the dark. The brighter one burns, the harder its volume is pumping. Click any creature to inspect it.”</div>
-  <!-- Original mascot homage: a stylised gecko explorer drawn for ABYSS. Not a CoinGecko asset. -->
-  <svg width="104" height="118" viewBox="0 0 104 118" aria-label="Gekko the abyss guide">
-    <defs><radialGradient id="lamp" cx="50%" cy="50%"><stop offset="0%" stop-color="#fff6b0"/><stop offset="55%" stop-color="#ffd94d" stop-opacity=".85"/><stop offset="100%" stop-color="#ffd94d" stop-opacity="0"/></radialGradient></defs>
-    <path d="M78 108 q22 -4 18 -24 q-3 -14 -16 -18" fill="none" stroke="#19b96f" stroke-width="7" stroke-linecap="round"/>
-    <ellipse cx="46" cy="72" rx="27" ry="30" fill="#22c55e"/>
-    <ellipse cx="46" cy="80" rx="17" ry="20" fill="#4ade80"/>
-    <circle cx="46" cy="38" r="24" fill="#22c55e"/>
-    <circle cx="46" cy="38" r="26.5" fill="none" stroke="#9adbe8" stroke-width="4" opacity=".85"/>
-    <circle cx="46" cy="38" r="26.5" fill="rgba(140,220,255,.10)"/>
-    <circle cx="37" cy="34" r="4.6" fill="#04150c"/><circle cx="55" cy="34" r="4.6" fill="#04150c"/>
-    <circle cx="38.5" cy="32.5" r="1.6" fill="#fff"/><circle cx="56.5" cy="32.5" r="1.6" fill="#fff"/>
-    <path d="M38 47 q8 6 16 0" stroke="#04532c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-    <circle cx="30" cy="42" r="3.4" fill="#86efac"/><circle cx="62" cy="42" r="3.4" fill="#86efac"/>
-    <rect x="34" y="10" width="24" height="7" rx="3.5" fill="#0e7490"/>
-    <line x1="70" y1="66" x2="86" y2="82" stroke="#19b96f" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="90" cy="88" r="13" fill="url(#lamp)"/><rect x="85" y="79" width="10" height="13" rx="3" fill="#b45309"/>
-  </svg>
+  <div id="bubble"><b class="gekko">Gekko · Observatory Guide:</b> “Welcome to the Abyss. Below the sunlight zone, a hundred Solana tokens glow in the dark. The brighter one burns, the harder its volume is pumping. Click any creature to inspect it — and when you want alpha, Rex hunts it on sonar.”</div>
+  <div class="nameplate" id="nameplate"><span class="tag" id="npName">GEKKO</span><span class="role" id="npRole">CoinGecko mascot<br>observatory guide</span></div>
 </div>
 
 <aside id="panel">
@@ -122,6 +124,7 @@
   <div class="score"><div class="n" id="pScore">–</div><div><b>Anomaly score</b><br><span style="color:var(--dim);font-size:12.5px">how hard this creature is lighting up versus its own normal</span></div></div>
   <ul class="reasons" id="pReasons"></ul>
   <div class="evo" id="pVolRatio"></div>
+  <div class="panelAttr">Price data by <a href="https://www.coingecko.com?utm_source=abyss&utm_medium=referral" target="_blank" rel="noopener">CoinGecko</a> · ABYSS is an independent hackathon project and is not endorsed or sponsored by CoinGecko</div>
 </aside>
 
 <script>
@@ -170,7 +173,20 @@ async function load(){
   say(`“${data.note}. The brightest creature down here right now is <b>${bright?bright.symbol:''}</b> — anomaly ${bright?bright.anomalyScore:''}. Ping the sonar and I'll call out who's waking up.”`);
   draw();
 }
-function say(html){ document.getElementById('bubble').innerHTML = '<b>Gekko, your guide:</b> '+html; }
+function say(html, who = 'gekko'){
+  const np = document.getElementById('nameplate');
+  if (who === 'rex'){
+    document.getElementById('bubble').innerHTML = '<b class="rex">Rex · Sonar Hunter:</b> '+html;
+    document.getElementById('npName').textContent = 'REX';
+    document.getElementById('npRole').innerHTML = 'GeckoTerminal mascot<br>sonar alpha hunter';
+    np.className = 'nameplate rex';
+  } else {
+    document.getElementById('bubble').innerHTML = '<b class="gekko">Gekko · Observatory Guide:</b> '+html;
+    document.getElementById('npName').textContent = 'GEKKO';
+    document.getElementById('npRole').innerHTML = 'CoinGecko mascot<br>observatory guide';
+    np.className = 'nameplate';
+  }
+}
 
 function drawCreature(c, t){
   const x = (c.bx + Math.sin(t*.00022*c.speed + c.phase)*.012)*W;
@@ -291,7 +307,8 @@ document.getElementById('sonarBtn').onclick = () => {
   document.querySelectorAll('#contactsBody .row').forEach(el => el.onclick = () => {
     const c = creatures.find(x => x.id === el.dataset.id); if (c) openPanel(c);
   });
-  say(`“Sonar's back. <b>${hits.length} creatures</b> are lighting up in the dark — loudest is <b>${hits[0]?hits[0].symbol:''}</b> at anomaly ${hits[0]?hits[0].anomalyScore:''}. That's volume waking up before the surface notices.”`);
+  document.querySelector('#contacts h3').textContent = "Rex's sonar contacts";
+  say(`“Sonar's back, and I hunt what it catches. <b>${hits.length} creatures</b> are lighting up in the dark — loudest is <b>${hits[0]?hits[0].symbol:''}</b> at anomaly ${hits[0]?hits[0].anomalyScore:''}. That's volume waking up before the surface notices. That's alpha.”`, 'rex');
 };
 load().catch(e => { document.getElementById('loading').textContent = 'Failed to dive — ' + e.message; });
 </script>

@@ -28,9 +28,13 @@ creature living at a depth set by its market-cap rank:
 - **Strict data panel** — click any creature for price, 24h / 7d change,
   volume, market cap, rank, a 7-day sparkline chart, and the anomaly score
   with its reasons. The wonder is the interface; the numbers are real.
-- **Gekko** — an original hand-drawn SVG gecko explorer (diving helmet,
-  lantern) who narrates the observatory. An homage in the green family, not a
-  CoinGecko asset.
+- **The guides** — **Gekko**, CoinGecko's official mascot (playful, geeky,
+  dependable, serious about data), is the observatory guide and narrator.
+  **Rex**, GeckoTerminal's official mascot (analytical, sharp, hunts the next
+  alpha), takes over when a Sonar Ping catches a volume anomaly. They appear
+  as named narrator roles; no mascot artwork is redrawn or altered (see
+  Attribution & brand compliance below). An earlier original diving-gecko
+  key art was retired from the app and kept only as concept/poster art.
 
 ### Phase 2 (planned)
 
@@ -58,6 +62,31 @@ median, and the panel says so honestly.
 If the live API is unreachable the server serves **clearly-labeled sample
 data** (badge in the header) so the experience can still be reviewed — it
 never pretends sample numbers are real.
+
+## Attribution & brand compliance
+
+ABYSS follows CoinGecko's official
+[Attribution Guide](https://brand.coingecko.com/resources/attribution-guide)
+and API Terms:
+
+- The header carries a prominent **“Powered by” + official CoinGecko API
+  lockup** (the unaltered SVG from the official
+  [Brand Kit](https://brand.coingecko.com/resources/brand-kit), `CG-GT
+  Logos.zip`), hyperlinked to <https://www.coingecko.com/en/api> with the
+  guide's optional UTM (`utm_source=abyss&utm_medium=referral`). The lockup
+  is used byte-for-byte unaltered, on a light chip as designed — never
+  recoloured, redrawn, or obscured.
+- The data panel, close to the data set, credits **“Price data by
+  CoinGecko”** with a link.
+- GeckoTerminal on-chain/pool data, when shown in phase 2, will carry
+  “On-chain data provided by GeckoTerminal” plus the official GT lockup,
+  per the same guide.
+- Nothing in ABYSS suggests endorsement or sponsorship: ABYSS is an
+  independent hackathon project, **not endorsed or sponsored by CoinGecko**,
+  and the app says so in the data panel.
+- The official brand kit contains logos only — no Gekko/Rex mascot artwork
+  was publicly downloadable from the brand site — so the mascots appear as
+  named narrator personas only, with no redrawn or costumed imitations.
 
 ## Run it
 

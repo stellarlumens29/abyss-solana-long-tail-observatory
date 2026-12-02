@@ -155,8 +155,8 @@ async function getOcean() {
         "/coins/markets?vs_currency=usd&category=solana-ecosystem&order=market_cap_desc&per_page=250&page=1&sparkline=true&price_change_percentage=24h,7d",
         10 * 60 * 1000, "markets.json");
       // enrich the most promising candidates with their own 7-day volume history
-      const byRatio = [...markets].filter((r) => r.market_cap > 0)
-        .sort((a, b) => (b.total_volume / b.market_cap) - (a.total_volume / a.market_cap)).slice(0, 24);
+      const byRatio = [...markets].filter((r) => r.market_cap > 0).slice(8, 140)
+        .sort((a, b) => (b.total_volume / b.market_cap) - (a.total_volume / a.market_cap)).slice(0, 36);
       const stories = new Map();
       for (const r of byRatio) {
         try {
