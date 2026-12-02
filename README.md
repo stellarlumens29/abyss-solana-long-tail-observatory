@@ -1,0 +1,73 @@
+# ABYSS — Solana Long Tail Observatory
+
+An entry for the CoinGecko API × Superteam **“Long Tail: Analytics, Data & Media”**
+hackathon (1–15 December 2026).
+
+## The concept
+
+Every other entry is a dashboard. ABYSS is a place.
+
+Solana's long tail — the hundreds of tokens ranked below the surface that nobody
+watches — is drawn as a living deep-sea ocean. Each token is a bioluminescent
+creature living at a depth set by its market-cap rank:
+
+- **Body size** = market cap
+- **Glow brightness** = 24h volume anomaly versus the token's own 7-day baseline
+- **Swim speed** = price momentum
+- **Colour** = 24h price direction (abyss green up, warning red down)
+
+### Features
+
+- **Sonar Ping** — one button sweeps the ocean and calls out the creatures
+  lighting up in the dark: tokens whose volume just woke up, each with an
+  anomaly score and a plain-language reason.
+- **Evolution** — tokens whose volume sustains or rises across 7 days grow fins
+  and tentacles and richer glow; fading tokens dim, sink, and end as fossils.
+- **The Trench** — the ocean floor holds the walking dead: still-listed tokens
+  with near-zero volume, drawn as fossils.
+- **Strict data panel** — click any creature for price, 24h / 7d change,
+  volume, market cap, rank, a 7-day sparkline chart, and the anomaly score
+  with its reasons. The wonder is the interface; the numbers are real.
+- **Gekko** — an original hand-drawn SVG gecko explorer (diving helmet,
+  lantern) who narrates the observatory. An homage in the green family, not a
+  CoinGecko asset.
+
+### Phase 2 (planned)
+
+Fossil Time Machine (day slider replaying historical CoinGecko data),
+Expedition tagging with an auto-written journal, the Daily Deep-Dive Report
+(shareable poster: brightest creature + newest fossil), public deployment,
+and the ≤3-minute demo video.
+
+## Data — CoinGecko API usage
+
+All calls are made **server-side** (`server.js`); the API key never reaches
+the browser.
+
+| Endpoint | Use |
+|---|---|
+| `GET /coins/markets?category=solana-ecosystem&sparkline=true&price_change_percentage=24h,7d` | the creature population: price, volume, market cap, rank, sparklines |
+| `GET /coins/{id}/market_chart?days=7` | each promising creature's own volume history → anomaly vs its own baseline, evolution stage, dying detection |
+
+Responses are cached on disk (`.cache/`, 10 min for markets, 12 h for history)
+to respect rate limits. Anomaly scoring: with history, the score is centred on
+the log-ratio of the latest day's volume to the token's own baseline; without a
+sampled history it falls back to volume/market-cap relative to the long-tail
+median, and the panel says so honestly.
+
+If the live API is unreachable the server serves **clearly-labeled sample
+data** (badge in the header) so the experience can still be reviewed — it
+never pretends sample numbers are real.
+
+## Run it
+
+```bash
+# .env must contain:  COINGECKO_API_KEY=<your CoinGecko Pro API key>
+# (Analyst plan key issued for the Long Tail hackathon; root URL is
+#  https://pro-api.coingecko.com/api/v3 with header x-cg-pro-api-key)
+node server.js          # zero dependencies, Node >= 18
+# open http://localhost:4173
+```
+
+Health check: `GET /api/health` → `{ ok, keyInstalled }` (never the key).
+Ocean data: `GET /api/ocean`.

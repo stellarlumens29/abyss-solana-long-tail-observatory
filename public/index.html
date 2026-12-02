@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABYSS — Solana Long Tail Observatory</title>
+<style>
+  :root{
+    --ink:#dff7ec; --dim:#8fb8a8; --accent:#00e887; --accent2:#19c2ff;
+    --bad:#ff5d7a; --panel:rgba(4,26,38,.88); --line:rgba(0,232,135,.25);
+  }
+  *{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;background:#010a18;
+    font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;color:var(--ink)}
+  #ocean{position:fixed;inset:0;display:block;cursor:crosshair}
+  header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;
+    padding:18px 22px;pointer-events:none;z-index:5}
+  h1{margin:0;font-size:30px;letter-spacing:.35em;font-weight:800;color:#eafff5;
+    text-shadow:0 0 24px rgba(0,232,135,.55)}
+  h1 span{color:var(--accent)}
+  .sub{margin-top:4px;font-size:12.5px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+  .stats{display:flex;gap:10px;pointer-events:auto}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:118px}
+  .stat b{display:block;font-size:17px;color:#fff} .stat i{font-style:normal;font-size:10.5px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+  #badge{font-weight:700;color:#02120b;background:var(--accent);border-radius:999px;padding:2px 10px;font-size:11px;letter-spacing:.08em}
+  #badge.sample{background:#ffb020}
+  .zones{position:fixed;left:14px;top:110px;z-index:4;pointer-events:none;font-size:10.5px;letter-spacing:.18em;color:rgba(160,220,200,.55);text-transform:uppercase}
+  .zones div{position:absolute;left:0;white-space:nowrap}
+  #sonarBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;z-index:6;
+    background:linear-gradient(180deg,#00f593,#00b96f);color:#02150c;border:0;border-radius:999px;
+    padding:15px 34px;font-size:16px;font-weight:800;letter-spacing:.22em;cursor:pointer;
+    box-shadow:0 0 34px rgba(0,232,135,.5), inset 0 1px 0 #baffdf}
+  #sonarBtn:hover{filter:brightness(1.1)} #sonarBtn:active{transform:translateX(-50%) scale(.97)}
+  #contacts{position:fixed;left:18px;bottom:26px;z-index:6;width:308px;max-height:46vh;overflow:auto;
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;backdrop-filter:blur(8px)}
+  #contacts h3{margin:0 0 8px;font-size:12px;letter-spacing:.2em;color:var(--accent);text-transform:uppercase}
+  #contacts .row{padding:7px 8px;border-radius:9px;cursor:pointer} #contacts .row:hover{background:rgba(0,232,135,.09)}
+  #contacts .row b{color:#fff} #contacts .why{font-size:12px;color:var(--dim);line-height:1.45}
+  #contacts .empty{font-size:12.5px;color:var(--dim);line-height:1.5}
+  #guide{position:fixed;right:18px;bottom:22px;z-index:6;display:flex;align-items:flex-end;gap:10px;max-width:360px}
+  #bubble{background:var(--panel);border:1px solid var(--line);border-radius:16px 16px 4px 16px;padding:12px 14px;
+    font-size:13.5px;line-height:1.55;backdrop-filter:blur(8px)}
+  #bubble b{color:var(--accent)}
+  #panel{position:fixed;top:0;right:0;height:100%;width:372px;max-width:92vw;z-index:9;
+    background:linear-gradient(180deg,rgba(3,20,32,.97),rgba(2,10,22,.97));border-left:1px solid var(--line);
+    padding:22px;transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.9,.25,1);overflow:auto}
+  #panel.open{transform:none}
+  #panel .close{position:absolute;top:14px;right:16px;background:none;border:0;color:var(--dim);font-size:22px;cursor:pointer}
+  #panel h2{margin:2px 0 0;font-size:24px;color:#fff} #panel .sym{color:var(--accent);letter-spacing:.2em;font-size:12px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0}
+  .cell{background:rgba(0,232,135,.06);border:1px solid rgba(0,232,135,.12);border-radius:11px;padding:9px 11px}
+  .cell i{font-style:normal;display:block;font-size:10px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+  .cell b{font-size:16px;color:#fff} .up{color:var(--accent)!important} .down{color:var(--bad)!important}
+  #chart{width:100%;height:110px;background:rgba(0,0,0,.25);border-radius:11px;border:1px solid rgba(0,232,135,.12)}
+  .score{display:flex;align-items:center;gap:12px;margin:14px 0}
+  .score .n{font-size:34px;font-weight:800;color:var(--accent);text-shadow:0 0 18px rgba(0,232,135,.6)}
+  .reasons{font-size:13px;line-height:1.6;color:var(--ink);padding-left:18px;margin:6px 0}
+  .evo{font-size:12px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+  #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;
+    background:#010a18;font-size:14px;letter-spacing:.3em;color:var(--accent);text-transform:uppercase}
+</style>
+</head>
+<body>
+<canvas id="ocean"></canvas>
+<div id="loading">Diving to the long tail…</div>
+
+<header>
+  <div>
+    <h1>ABY<span>SS</span></h1>
+    <div class="sub">Solana Long Tail Observatory · powered by CoinGecko</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><i>Data</i><b><span id="badge">…</span></b></div>
+    <div class="stat"><i>Creatures</i><b id="stCount">–</b></div>
+    <div class="stat"><i>Brightest</i><b id="stBright">–</b></div>
+    <div class="stat"><i>Fossils</i><b id="stFossil">–</b></div>
+  </div>
+</header>
+
+<div class="zones" id="zones"></div>
+<button id="sonarBtn">◉ SONAR PING</button>
+
+<aside id="contacts">
+  <h3>Sonar contacts</h3>
+  <div class="empty" id="contactsBody">The surface is what everyone watches. Fire a sonar ping and the creatures lighting up in the dark — the ones whose volume just woke up — will surface here.</div>
+</aside>
+
+<div id="guide">
+  <div id="bubble"><b>Gekko, your guide:</b> “Welcome to the Abyss. Below the sunlight zone, a hundred Solana tokens glow in the dark. The brighter one burns, the harder its volume is pumping. Click any creature to inspect it.”</div>
+  <!-- Original mascot homage: a stylised gecko explorer drawn for ABYSS. Not a CoinGecko asset. -->
+  <svg width="104" height="118" viewBox="0 0 104 118" aria-label="Gekko the abyss guide">
+    <defs><radialGradient id="lamp" cx="50%" cy="50%"><stop offset="0%" stop-color="#fff6b0"/><stop offset="55%" stop-color="#ffd94d" stop-opacity=".85"/><stop offset="100%" stop-color="#ffd94d" stop-opacity="0"/></radialGradient></defs>
+    <path d="M78 108 q22 -4 18 -24 q-3 -14 -16 -18" fill="none" stroke="#19b96f" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="46" cy="72" rx="27" ry="30" fill="#22c55e"/>
+    <ellipse cx="46" cy="80" rx="17" ry="20" fill="#4ade80"/>
+    <circle cx="46" cy="38" r="24" fill="#22c55e"/>
+    <circle cx="46" cy="38" r="26.5" fill="none" stroke="#9adbe8" stroke-width="4" opacity=".85"/>
+    <circle cx="46" cy="38" r="26.5" fill="rgba(140,220,255,.10)"/>
+    <circle cx="37" cy="34" r="4.6" fill="#04150c"/><circle cx="55" cy="34" r="4.6" fill="#04150c"/>
+    <circle cx="38.5" cy="32.5" r="1.6" fill="#fff"/><circle cx="56.5" cy="32.5" r="1.6" fill="#fff"/>
+    <path d="M38 47 q8 6 16 0" stroke="#04532c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <circle cx="30" cy="42" r="3.4" fill="#86efac"/><circle cx="62" cy="42" r="3.4" fill="#86efac"/>
+    <rect x="34" y="10" width="24" height="7" rx="3.5" fill="#0e7490"/>
+    <line x1="70" y1="66" x2="86" y2="82" stroke="#19b96f" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="90" cy="88" r="13" fill="url(#lamp)"/><rect x="85" y="79" width="10" height="13" rx="3" fill="#b45309"/>
+  </svg>
+</div>
+
+<aside id="panel">
+  <button class="close" id="panelClose">×</button>
+  <div class="sym" id="pSym">—</div>
+  <h2 id="pName">—</h2>
+  <div class="evo" id="pEvo">—</div>
+  <div class="grid">
+    <div class="cell"><i>Price</i><b id="pPrice">–</b></div>
+    <div class="cell"><i>Market cap rank</i><b id="pRank">–</b></div>
+    <div class="cell"><i>24h change</i><b id="p24">–</b></div>
+    <div class="cell"><i>7d change</i><b id="p7">–</b></div>
+    <div class="cell"><i>24h volume</i><b id="pVol">–</b></div>
+    <div class="cell"><i>Market cap</i><b id="pMcap">–</b></div>
+  </div>
+  <canvas id="chart" width="640" height="220"></canvas>
+  <div class="score"><div class="n" id="pScore">–</div><div><b>Anomaly score</b><br><span style="color:var(--dim);font-size:12.5px">how hard this creature is lighting up versus its own normal</span></div></div>
+  <ul class="reasons" id="pReasons"></ul>
+  <div class="evo" id="pVolRatio"></div>
+</aside>
+
+<script>
+const cv = document.getElementById('ocean'), ctx = cv.getContext('2d');
+let W, H, creatures = [], trench = [], particles = [], sonar = null, selected = null, mouse = {x:-9e3,y:-9e3};
+const ZONES = [
+  {to:.16, name:'Sunlight Shelf — the tokens everyone already sees', col:'#0a3d5c'},
+  {to:.42, name:'Twilight Zone — rank 50 to 200', col:'#062743'},
+  {to:.72, name:'Midnight Zone — the true long tail', col:'#031426'},
+  {to:.92, name:'Abyssal Zone — deep, quiet, mostly unwatched', col:'#020b1a'},
+  {to:1.01, name:'The Trench — fossils and the walking dead', col:'#010610'},
+];
+function resize(){ W = cv.width = innerWidth; H = cv.height = innerHeight;
+  document.getElementById('zones').innerHTML = ZONES.map((z,i)=>{
+    const top = (i? ZONES[i-1].to:0)*H; return `<div style="top:${top+8}px">${z.name}</div>`}).join('');
+}
+addEventListener('resize', resize); resize();
+for (let i=0;i<210;i++) particles.push({x:Math.random(), y:Math.random(), r:Math.random()*1.8+.4, s:Math.random()*.014+.004, o:Math.random()*.5+.15});
+
+const fmt$ = v => v==null?'–':(v>=1e9?'$'+(v/1e9).toFixed(2)+'B':v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+v.toFixed(2));
+const fmtP = v => v==null?'–':'$'+(v>=100?v.toFixed(2):v>=1?v.toFixed(3):v.toPrecision(3));
+const pct = v => v==null?'–':(v>=0?'+':'')+v.toFixed(1)+'%';
+
+async function load(){
+  const data = await (await fetch('/api/ocean')).json();
+  const badge = document.getElementById('badge');
+  badge.textContent = data.source === 'live' ? '● LIVE DATA' : 'SAMPLE DATA';
+  badge.className = data.source === 'live' ? '' : 'sample'; badge.id = 'badge';
+  const maxLog = Math.log10(Math.max(...data.creatures.map(c=>c.mcap), 10));
+  const minLog = Math.log10(Math.min(...data.creatures.map(c=>c.mcap)));
+  creatures = data.creatures.map((c,i)=>{
+    const depth = 1 - (Math.log10(c.mcap)-minLog)/Math.max(maxLog-minLog,.001); // 0 top .. 1 deep
+    return { ...c,
+      bx: .06 + ((i*0.618)%0.88), by: .13 + depth*.72,
+      r: 7 + 15*Math.sqrt(c.mcap/Math.max(...data.creatures.map(x=>x.mcap))),
+      phase: Math.random()*Math.PI*2,
+      speed: .25 + Math.min(Math.abs(c.change24||0),40)/40*1.5,
+      glow: c.anomalyScore/100 };
+  });
+  trench = data.trench;
+  document.getElementById('stCount').textContent = creatures.length;
+  const bright = [...creatures].sort((a,b)=>b.anomalyScore-a.anomalyScore)[0];
+  document.getElementById('stBright').textContent = bright ? bright.symbol+' · '+bright.anomalyScore : '–';
+  document.getElementById('stFossil').textContent = trench.length;
+  document.getElementById('loading').style.display = 'none';
+  say(`“${data.note}. The brightest creature down here right now is <b>${bright?bright.symbol:''}</b> — anomaly ${bright?bright.anomalyScore:''}. Ping the sonar and I'll call out who's waking up.”`);
+  draw();
+}
+function say(html){ document.getElementById('bubble').innerHTML = '<b>Gekko, your guide:</b> '+html; }
+
+function drawCreature(c, t){
+  const x = (c.bx + Math.sin(t*.00022*c.speed + c.phase)*.012)*W;
+  const y = (c.by + Math.cos(t*.0003*c.speed + c.phase*1.7)*.008)*H;
+  c._x = x; c._y = y;
+  const up = (c.change24||0) >= 0;
+  const core = c.dying ? '120,140,150' : up ? '0,232,135' : '255,93,122';
+  const pulse = .75 + .25*Math.sin(t*.002*c.speed + c.phase);
+  const g = ctx.createRadialGradient(x,y,0,x,y,c.r*4.2);
+  g.addColorStop(0, `rgba(${core},${(.34*c.glow+.06)*pulse})`); g.addColorStop(1, `rgba(${core},0)`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x,y,c.r*4.2,0,7); ctx.fill();
+  // fins / tentacles by evolution stage
+  ctx.strokeStyle = `rgba(${core},.75)`; ctx.lineWidth = 1.6; ctx.lineCap='round';
+  const fins = c.evolutionStage>=3 ? 6 : c.evolutionStage==2 ? 4 : c.evolutionStage==1 ? 2 : 0;
+  for (let f=0; f<fins; f++){
+    const a = (f/fins)*Math.PI*2 + t*.0006*c.speed;
+    ctx.beginPath(); ctx.moveTo(x+Math.cos(a)*c.r*.8, y+Math.sin(a)*c.r*.8);
+    ctx.quadraticCurveTo(x+Math.cos(a)*c.r*1.5, y+Math.sin(a)*c.r*1.5 + Math.sin(t*.004+f)*3,
+      x+Math.cos(a)*c.r*1.9, y+Math.sin(a)*c.r*1.9); ctx.stroke();
+  }
+  ctx.fillStyle = `rgba(${core},${c.dying?.35:.92})`;
+  ctx.beginPath(); ctx.ellipse(x, y, c.r, c.r*.72, Math.sin(t*.0004+ c.phase)*.3, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.92)';
+  ctx.beginPath(); ctx.arc(x - c.r*.3, y - c.r*.18, Math.max(c.r*.13,1.4), 0, 7); ctx.fill();
+  if (sonar && sonar.hit.has(c.id)){
+    ctx.strokeStyle = `rgba(0,232,135,${.9 - sonar.age/2600})`; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, c.r*2.1 + Math.sin(t*.01)*2, 0, 7); ctx.stroke();
+  }
+  if (selected === c){ ctx.strokeStyle='#fff'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(x,y,c.r*1.5,0,7); ctx.stroke(); }
+  const near = Math.hypot(mouse.x-x, mouse.y-y) < c.r*2.2;
+  if (near || (sonar && sonar.hit.has(c.id))){
+    ctx.font = '600 11px system-ui'; ctx.fillStyle = 'rgba(230,255,245,.95)'; ctx.textAlign='center';
+    ctx.fillText(c.symbol, x, y - c.r*1.8);
+  }
+}
+function draw(t){
+  const grad = ctx.createLinearGradient(0,0,0,H);
+  let prev = 0;
+  for (const z of ZONES){ grad.addColorStop(Math.min(prev,1), z.col); prev = z.to; }
+  grad.addColorStop(1, '#010610');
+  ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
+  // light rays, surface only
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i=0;i<5;i++){
+    const x = W*(.12+i*.19) + Math.sin(t*.0002+i)*18;
+    const rg = ctx.createLinearGradient(x,0,x+60,H*.3);
+    rg.addColorStop(0,'rgba(120,220,255,.055)'); rg.addColorStop(1,'rgba(120,220,255,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x+34,0); ctx.lineTo(x+120,H*.3); ctx.lineTo(x-40,H*.3); ctx.fill();
+  }
+  ctx.restore();
+  // fossils in the trench
+  trench.slice(0,18).forEach((f,i)=>{
+    const x = W*(.05 + (i*.53)%0.9), y = H*.955 + Math.sin(i*7)*4;
+    ctx.strokeStyle = 'rgba(150,170,180,.4)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(x, y, 9 + (i%4)*2, Math.PI*1.05, Math.PI*1.95); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x-8, y); ctx.lineTo(x+8, y); ctx.stroke();
+  });
+  for (const c of creatures) drawCreature(c, t);
+  // marine snow
+  ctx.fillStyle = '#cfeee2';
+  for (const p of particles){
+    p.y += p.s/100; if (p.y>1) p.y = 0;
+    ctx.globalAlpha = p.o; ctx.beginPath(); ctx.arc(p.x*W, p.y*H, p.r, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // sonar sweep
+  if (sonar){
+    sonar.age = t - sonar.start;
+    const r = sonar.age * .55;
+    ctx.strokeStyle = `rgba(0,232,135,${Math.max(0,.55 - sonar.age/2800)})`; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(W/2, -40, r, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.arc(W/2, -40, r*.72, 0, 7); ctx.stroke();
+    if (sonar.age > 2800) sonar = null;
+  }
+  requestAnimationFrame(draw);
+}
+cv.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+cv.addEventListener('click', e => {
+  let best = null, bd = 1e9;
+  for (const c of creatures){ const d = Math.hypot(e.clientX-c._x, e.clientY-c._y); if (d < Math.max(c.r*1.8,16) && d < bd){ bd = d; best = c; } }
+  if (best) openPanel(best); else closePanel();
+});
+const EVO = ['Fading — sinking toward the trench','Drifter — holding its depth','Evolving — fins grown from sustained volume','Apex glow — tentacled, patterned, impossible to miss'];
+function openPanel(c){
+  selected = c;
+  document.getElementById('pSym').textContent = c.symbol + ' · SOLANA LONG TAIL';
+  document.getElementById('pName').textContent = c.name;
+  document.getElementById('pEvo').textContent = 'Evolution stage ' + c.evolutionStage + ' — ' + EVO[c.evolutionStage];
+  document.getElementById('pPrice').textContent = fmtP(c.price);
+  document.getElementById('pRank').textContent = c.rank ? '#'+c.rank : '–';
+  const p24 = document.getElementById('p24'); p24.textContent = pct(c.change24); p24.className = (c.change24>=0?'up':'down');
+  const p7 = document.getElementById('p7'); p7.textContent = pct(c.change7); p7.className = (c.change7>=0?'up':'down');
+  document.getElementById('pVol').textContent = fmt$(c.volume);
+  document.getElementById('pMcap').textContent = fmt$(c.mcap);
+  document.getElementById('pScore').textContent = c.anomalyScore;
+  document.getElementById('pReasons').innerHTML = c.anomalyReasons.map(r=>`<li>${r}</li>`).join('');
+  document.getElementById('pVolRatio').textContent = c.volumeRatio ? `24h volume vs its own 7d baseline: ${c.volumeRatio}x` : 'Baseline history not sampled for this creature yet';
+  // sparkline chart
+  const ch = document.getElementById('chart'), g = ch.getContext('2d');
+  g.clearRect(0,0,ch.width,ch.height);
+  const pts = c.sparkline && c.sparkline.length>2 ? c.sparkline : [c.price*.97, c.price*.99, c.price*1.01, c.price];
+  const mn = Math.min(...pts), mx = Math.max(...pts), rg = (mx-mn)||1;
+  g.strokeStyle = (c.change24>=0)?'#00e887':'#ff5d7a'; g.lineWidth = 3; g.beginPath();
+  pts.forEach((v,i)=>{ const x = 14 + i*(ch.width-28)/(pts.length-1), y = ch.height-16 - ((v-mn)/rg)*(ch.height-32); i?g.lineTo(x,y):g.moveTo(x,y); });
+  g.stroke();
+  document.getElementById('panel').classList.add('open');
+  say(`“That's <b>${c.symbol}</b>. ${c.anomalyReasons[0]}. ${c.dying ? 'Careful — it is fading toward the trench.' : 'Stage '+c.evolutionStage+' of evolution down here.'}”`);
+}
+function closePanel(){ selected = null; document.getElementById('panel').classList.remove('open'); }
+document.getElementById('panelClose').onclick = closePanel;
+document.getElementById('sonarBtn').onclick = () => {
+  sonar = { start: performance.now(), age: 0, hit: new Set() };
+  const hits = [...creatures].sort((a,b)=>b.anomalyScore-a.anomalyScore).slice(0,6);
+  hits.forEach(c => sonar.hit.add(c.id));
+  document.getElementById('contactsBody').className = '';
+  document.getElementById('contactsBody').innerHTML = hits.map(c =>
+    `<div class="row" data-id="${c.id}"><b>${c.symbol}</b> · anomaly ${c.anomalyScore}<div class="why">${c.anomalyReasons[0]}</div></div>`).join('');
+  document.querySelectorAll('#contactsBody .row').forEach(el => el.onclick = () => {
+    const c = creatures.find(x => x.id === el.dataset.id); if (c) openPanel(c);
+  });
+  say(`“Sonar's back. <b>${hits.length} creatures</b> are lighting up in the dark — loudest is <b>${hits[0]?hits[0].symbol:''}</b> at anomaly ${hits[0]?hits[0].anomalyScore:''}. That's volume waking up before the surface notices.”`);
+};
+load().catch(e => { document.getElementById('loading').textContent = 'Failed to dive — ' + e.message; });
+</script>
+</body>
+</html>
