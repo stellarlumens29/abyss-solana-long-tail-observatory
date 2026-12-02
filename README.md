@@ -36,12 +36,37 @@ creature living at a depth set by its market-cap rank:
   Attribution & brand compliance below). An earlier original diving-gecko
   key art was retired from the app and kept only as concept/poster art.
 
-### Phase 2 (planned)
+### Phase 2 — the 2.5D rebuild (done)
+
+The ocean is now a real Three.js (WebGL) scene with a true depth axis —
+no flat shapes anywhere:
+
+- **You dive.** Scroll, drag, or arrow-key from the Sunlight Zone to the
+  Trench; a depth meter (0–3,900 m) and zone bands track the descent while
+  fog thickens, sunlight dies, and the water goes black.
+- **Parallax everywhere.** Foreground rocks and coral slide past the camera,
+  creatures swim the midground, distant fish silhouettes drift in the haze,
+  and marine snow falls at three depths and three speeds. Light rays exist
+  only near the surface. The camera sways toward your pointer when idle.
+- **Creatures are built, not drawn.** Layered 3D bodies with a lit belly
+  light-organ, glow spots that multiply as they evolve, translucent fins
+  that flap, tails that undulate at momentum speed, and — at evolution
+  stages 2–3 — animated tentacles with glowing tips. Dying creatures
+  flicker, dim, and sink; the Trench floor is littered with bone fossils
+  (ribcages, spines, skulls) that are clickable like any creature.
+- **Sonar in 3D.** The ping is an expanding wireframe sphere from the
+  camera; creatures flash and show their symbol as the wavefront passes.
+- Three.js is vendored locally (`public/vendor/`, v0.187.0) — no CDN
+  dependency. Geometries are shared, labels and pick-proxies render only
+  when needed, and the pixel ratio is capped for smooth frame rates.
+
+### Phase 3 (planned)
 
 Fossil Time Machine (day slider replaying historical CoinGecko data),
 Expedition tagging with an auto-written journal, the Daily Deep-Dive Report
-(shareable poster: brightest creature + newest fossil), public deployment,
-and the ≤3-minute demo video.
+(shareable poster: brightest creature + newest fossil), GeckoTerminal
+pool/liquidity per creature, public deployment, public GitHub, and the
+≤3-minute demo video.
 
 ## Data — CoinGecko API usage
 

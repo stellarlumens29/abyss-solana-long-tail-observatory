@@ -11,7 +11,7 @@
   }
   *{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;background:#010a18;
     font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;color:var(--ink)}
-  #ocean{position:fixed;inset:0;display:block;cursor:crosshair}
+  #ocean{position:fixed;inset:0;display:block;cursor:crosshair;touch-action:none}
   header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;
     padding:18px 22px;pointer-events:none;z-index:5}
   h1{margin:0;font-size:30px;letter-spacing:.35em;font-weight:800;color:#eafff5;
@@ -35,8 +35,6 @@
   #bubble b.gekko{color:var(--accent)} #bubble b.rex{color:#cdb2ff}
   #badge{font-weight:700;color:#02120b;background:var(--accent);border-radius:999px;padding:2px 10px;font-size:11px;letter-spacing:.08em}
   #badge.sample{background:#ffb020}
-  .zones{position:fixed;left:14px;top:110px;z-index:4;pointer-events:none;font-size:10.5px;letter-spacing:.18em;color:rgba(160,220,200,.55);text-transform:uppercase}
-  .zones div{position:absolute;left:0;white-space:nowrap}
   #sonarBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;z-index:6;
     background:linear-gradient(180deg,#00f593,#00b96f);color:#02150c;border:0;border-radius:999px;
     padding:15px 34px;font-size:16px;font-weight:800;letter-spacing:.22em;cursor:pointer;
@@ -69,7 +67,24 @@
   .evo{font-size:12px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
   #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;
     background:#010a18;font-size:14px;letter-spacing:.3em;color:var(--accent);text-transform:uppercase}
+  /* depth meter */
+  #depthMeter{position:fixed;left:20px;top:50%;transform:translateY(-50%);z-index:5;height:52vh;width:86px;pointer-events:none;
+    font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(170,225,205,.6)}
+  #depthMeter .track{position:absolute;left:10px;top:0;bottom:0;width:34px;border-radius:8px;overflow:hidden;
+    border:1px solid rgba(0,232,135,.22);display:flex;flex-direction:column}
+  #depthMeter .band{width:100%;position:relative}
+  #depthMeter .band span{position:absolute;left:40px;top:2px;white-space:nowrap;text-align:left}
+  #depthMeter .marker{position:absolute;left:2px;width:52px;height:2px;background:#00e887;box-shadow:0 0 10px #00e887;z-index:2}
+  #depthMeter .marker::after{content:'';position:absolute;left:-1px;top:-4px;border:5px solid transparent;border-left-color:#00e887}
+  #depthReadout{position:fixed;left:20px;top:calc(50% + 27vh + 10px);z-index:5;text-align:left;pointer-events:none}
+  #depthReadout b{display:block;font-size:21px;color:#fff;letter-spacing:.06em}
+  #depthReadout i{font-style:normal;font-size:10.5px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase}
+  #diveHint{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:5;font-size:11px;letter-spacing:.22em;
+    color:rgba(170,225,205,.55);text-transform:uppercase;pointer-events:none}
+  #fps{position:fixed;left:14px;bottom:calc(46vh + 44px);z-index:8;font-size:11px;color:#9fe8c8;background:rgba(2,16,26,.7);
+    padding:4px 9px;border-radius:7px;display:none}
 </style>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
 </head>
 <body>
 <canvas id="ocean"></canvas>
@@ -94,7 +109,10 @@
   </div>
 </header>
 
-<div class="zones" id="zones"></div>
+<div id="depthMeter"><div class="track" id="depthTrack"></div><div class="marker" id="depthMarker" style="top:0%"></div></div>
+<div id="depthReadout"><b id="depthM">0 m</b><i id="depthZone">Sunlight Zone</i></div>
+<div id="diveHint">Scroll or drag to dive</div>
+<div id="fps"></div>
 <button id="sonarBtn">◉ SONAR PING</button>
 
 <aside id="contacts">
@@ -127,52 +145,33 @@
   <div class="panelAttr">Price data by <a href="https://www.coingecko.com?utm_source=abyss&utm_medium=referral" target="_blank" rel="noopener">CoinGecko</a> · ABYSS is an independent hackathon project and is not endorsed or sponsored by CoinGecko</div>
 </aside>
 
-<script>
-const cv = document.getElementById('ocean'), ctx = cv.getContext('2d');
-let W, H, creatures = [], trench = [], particles = [], sonar = null, selected = null, mouse = {x:-9e3,y:-9e3};
-const ZONES = [
-  {to:.16, name:'Sunlight Shelf — the tokens everyone already sees', col:'#0a3d5c'},
-  {to:.42, name:'Twilight Zone — rank 50 to 200', col:'#062743'},
-  {to:.72, name:'Midnight Zone — the true long tail', col:'#031426'},
-  {to:.92, name:'Abyssal Zone — deep, quiet, mostly unwatched', col:'#020b1a'},
-  {to:1.01, name:'The Trench — fossils and the walking dead', col:'#010610'},
-];
-function resize(){ W = cv.width = innerWidth; H = cv.height = innerHeight;
-  document.getElementById('zones').innerHTML = ZONES.map((z,i)=>{
-    const top = (i? ZONES[i-1].to:0)*H; return `<div style="top:${top+8}px">${z.name}</div>`}).join('');
-}
-addEventListener('resize', resize); resize();
-for (let i=0;i<210;i++) particles.push({x:Math.random(), y:Math.random(), r:Math.random()*1.8+.4, s:Math.random()*.014+.004, o:Math.random()*.5+.15});
+<script type="module">
+import * as THREE from 'three';
 
+/* ============================== data layer (unchanged phase-1 contract) ============================== */
 const fmt$ = v => v==null?'–':(v>=1e9?'$'+(v/1e9).toFixed(2)+'B':v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+v.toFixed(2));
 const fmtP = v => v==null?'–':'$'+(v>=100?v.toFixed(2):v>=1?v.toFixed(3):v.toPrecision(3));
 const pct = v => v==null?'–':(v>=0?'+':'')+v.toFixed(1)+'%';
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp = (a,b,t)=>a+(b-a)*t;
+const hash = n => { const s = Math.sin(n*127.1+311.7)*43758.5453; return s-Math.floor(s); };
 
-async function load(){
+const QS = new URLSearchParams(location.search);
+let rawCreatures = [], rawTrench = [], dataNote = '';
+
+async function loadData(){
   const data = await (await fetch('/api/ocean')).json();
   const badge = document.getElementById('badge');
   badge.textContent = data.source === 'live' ? '● LIVE DATA' : 'SAMPLE DATA';
-  badge.className = data.source === 'live' ? '' : 'sample'; badge.id = 'badge';
-  const maxLog = Math.log10(Math.max(...data.creatures.map(c=>c.mcap), 10));
-  const minLog = Math.log10(Math.min(...data.creatures.map(c=>c.mcap)));
-  creatures = data.creatures.map((c,i)=>{
-    const depth = 1 - (Math.log10(c.mcap)-minLog)/Math.max(maxLog-minLog,.001); // 0 top .. 1 deep
-    const h1 = Math.abs(Math.sin(i*127.1)*43758.5453)%1, h2 = Math.abs(Math.sin(i*311.7)*12543.123)%1;
-    return { ...c,
-      bx: .05 + ((i*0.618 + h1*.09)%0.9), by: .13 + depth*.72 + (h2-.5)*.045,
-      r: 7 + 15*Math.sqrt(c.mcap/Math.max(...data.creatures.map(x=>x.mcap))),
-      phase: Math.random()*Math.PI*2,
-      speed: .25 + Math.min(Math.abs(c.change24||0),40)/40*1.5,
-      glow: c.anomalyScore/100 };
-  });
-  trench = data.trench;
-  document.getElementById('stCount').textContent = creatures.length;
-  const bright = [...creatures].sort((a,b)=>b.anomalyScore-a.anomalyScore)[0];
+  if (data.source !== 'live') badge.className = 'sample';
+  rawCreatures = data.creatures; rawTrench = data.trench; dataNote = data.note;
+  document.getElementById('stCount').textContent = rawCreatures.length;
+  const bright = [...rawCreatures].sort((a,b)=>b.anomalyScore-a.anomalyScore)[0];
   document.getElementById('stBright').textContent = bright ? bright.symbol+' · '+bright.anomalyScore : '–';
-  document.getElementById('stFossil').textContent = trench.length;
+  document.getElementById('stFossil').textContent = rawTrench.length;
   document.getElementById('loading').style.display = 'none';
-  say(`“${data.note}. The brightest creature down here right now is <b>${bright?bright.symbol:''}</b> — anomaly ${bright?bright.anomalyScore:''}. Ping the sonar and I'll call out who's waking up.”`);
-  draw(performance.now());
+  say(`“${dataNote}. The brightest creature down here right now is <b>${bright?bright.symbol:''}</b> — anomaly ${bright?bright.anomalyScore:''}. Ping the sonar and I'll call out who's waking up.”`);
+  return bright;
 }
 function say(html, who = 'gekko'){
   const np = document.getElementById('nameplate');
@@ -189,88 +188,336 @@ function say(html, who = 'gekko'){
   }
 }
 
-function drawCreature(c, t){
-  const x = (c.bx + Math.sin(t*.00022*c.speed + c.phase)*.012)*W;
-  const y = (c.by + Math.cos(t*.0003*c.speed + c.phase*1.7)*.008)*H;
-  c._x = x; c._y = y;
-  const up = (c.change24||0) >= 0;
-  const core = c.dying ? '120,140,150' : up ? '0,232,135' : '255,93,122';
-  const pulse = .75 + .25*Math.sin(t*.002*c.speed + c.phase);
-  const g = ctx.createRadialGradient(x,y,0,x,y,c.r*4.2);
-  g.addColorStop(0, `rgba(${core},${(.34*c.glow+.06)*pulse})`); g.addColorStop(1, `rgba(${core},0)`);
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x,y,c.r*4.2,0,7); ctx.fill();
-  // fins / tentacles by evolution stage
-  ctx.strokeStyle = `rgba(${core},.75)`; ctx.lineWidth = 1.6; ctx.lineCap='round';
-  const fins = c.evolutionStage>=3 ? 6 : c.evolutionStage==2 ? 4 : c.evolutionStage==1 ? 2 : 0;
-  for (let f=0; f<fins; f++){
-    const a = (f/fins)*Math.PI*2 + t*.0006*c.speed;
-    ctx.beginPath(); ctx.moveTo(x+Math.cos(a)*c.r*.8, y+Math.sin(a)*c.r*.8);
-    ctx.quadraticCurveTo(x+Math.cos(a)*c.r*1.5, y+Math.sin(a)*c.r*1.5 + Math.sin(t*.004+f)*3,
-      x+Math.cos(a)*c.r*1.9, y+Math.sin(a)*c.r*1.9); ctx.stroke();
-  }
-  ctx.fillStyle = `rgba(${core},${c.dying?.35:.92})`;
-  ctx.beginPath(); ctx.ellipse(x, y, c.r, c.r*.72, Math.sin(t*.0004+ c.phase)*.3, 0, 7); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,.92)';
-  ctx.beginPath(); ctx.arc(x - c.r*.3, y - c.r*.18, Math.max(c.r*.13,1.4), 0, 7); ctx.fill();
-  if (sonar && sonar.hit.has(c.id)){
-    ctx.strokeStyle = `rgba(0,232,135,${.9 - sonar.age/2600})`; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(x, y, c.r*2.1 + Math.sin(t*.01)*2, 0, 7); ctx.stroke();
-  }
-  if (selected === c){ ctx.strokeStyle='#fff'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(x,y,c.r*1.5,0,7); ctx.stroke(); }
-  const near = Math.hypot(mouse.x-x, mouse.y-y) < c.r*2.2;
-  if (near || (sonar && sonar.hit.has(c.id))){
-    ctx.font = '600 11px system-ui'; ctx.fillStyle = 'rgba(230,255,245,.95)'; ctx.textAlign='center';
-    ctx.fillText(c.symbol, x, y - c.r*1.8);
-  }
+/* ============================== three.js scene ============================== */
+const SURF_Y = 26, FLOOR_Y = -150, WORLD_H = SURF_Y - FLOOR_Y; // 176 world units of water
+const MAX_METRES = 3900;
+const ZONES = [
+  {to:.16, name:'Sunlight Zone',  col:new THREE.Color('#0d4a6e'), css:'#0d4a6e'},
+  {to:.42, name:'Twilight Zone',  col:new THREE.Color('#073058'), css:'#073058'},
+  {to:.72, name:'Midnight Zone',  col:new THREE.Color('#041a33'), css:'#041a33'},
+  {to:.90, name:'Abyssal Zone',   col:new THREE.Color('#020c1c'), css:'#020c1c'},
+  {to:1.01, name:'The Trench',     col:new THREE.Color('#01040a'), css:'#01040a'},
+];
+document.getElementById('depthTrack').innerHTML = ZONES.map((z,i)=>{
+  const from = i? ZONES[i-1].to : 0;
+  return `<div class="band" style="height:${(z.to-from)*100}%;background:${z.css}"></div>`;
+}).join('');
+document.getElementById('depthMeter').insertAdjacentHTML('beforeend', ZONES.map((z,i)=>{
+  const from = i? ZONES[i-1].to : 0, mid = (from+Math.min(z.to,1))/2;
+  return `<span style="position:absolute;left:52px;top:calc(${mid*100}% - 6px);white-space:nowrap">${z.name.replace(' Zone','')}</span>`;
+}).join(''));
+const zoneAt = f => ZONES.find(z=>f<=z.to) || ZONES[ZONES.length-1];
+const yAt = f => SURF_Y - f*WORLD_H;
+
+const canvas = document.getElementById('ocean');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.setSize(innerWidth, innerHeight);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#0d4a6e');
+scene.fog = new THREE.FogExp2(0x073058, .0042);
+const camera = new THREE.PerspectiveCamera(58, innerWidth/innerHeight, .1, 600);
+
+const amb = new THREE.AmbientLight(0x8fc8e8, .55); scene.add(amb);
+const sun = new THREE.DirectionalLight(0xbfeaff, 1.5); sun.position.set(18, 80, 30); scene.add(sun);
+const headlamp = new THREE.PointLight(0x9fe8ff, 60, 90, 1.6); scene.add(headlamp);
+
+/* ---- procedural textures ---- */
+function radialTex(inner, outer){
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(64,64,2,64,64,64);
+  gr.addColorStop(0, inner); gr.addColorStop(1, outer);
+  g.fillStyle = gr; g.fillRect(0,0,128,128);
+  const t = new THREE.CanvasTexture(c); return t;
 }
-function draw(t){
-  if (!Number.isFinite(t)) t = performance.now();
-  const grad = ctx.createLinearGradient(0,0,0,H);
-  let prev = 0;
-  for (const z of ZONES){ grad.addColorStop(Math.min(prev,1), z.col); prev = z.to; }
-  grad.addColorStop(1, '#010610');
-  ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
-  // light rays, surface only
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (let i=0;i<5;i++){
-    const x = W*(.12+i*.19) + Math.sin(t*.0002+i)*18;
-    const rg = ctx.createLinearGradient(x,0,x+60,H*.3);
-    rg.addColorStop(0,'rgba(120,220,255,.055)'); rg.addColorStop(1,'rgba(120,220,255,0)');
-    ctx.fillStyle = rg; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x+34,0); ctx.lineTo(x+120,H*.3); ctx.lineTo(x-40,H*.3); ctx.fill();
-  }
-  ctx.restore();
-  // fossils in the trench
-  trench.slice(0,18).forEach((f,i)=>{
-    const x = W*(.05 + (i*.53)%0.9), y = H*.955 + Math.sin(i*7)*4;
-    ctx.strokeStyle = 'rgba(150,170,180,.4)'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.arc(x, y, 9 + (i%4)*2, Math.PI*1.05, Math.PI*1.95); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x-8, y); ctx.lineTo(x+8, y); ctx.stroke();
-  });
-  for (const c of creatures) drawCreature(c, t);
-  // marine snow
-  ctx.fillStyle = '#cfeee2';
-  for (const p of particles){
-    p.y += p.s/100; if (p.y>1) p.y = 0;
-    ctx.globalAlpha = p.o; ctx.beginPath(); ctx.arc(p.x*W, p.y*H, p.r, 0, 7); ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-  // sonar sweep
-  if (sonar){
-    sonar.age = t - sonar.start;
-    const r = sonar.age * .55;
-    ctx.strokeStyle = `rgba(0,232,135,${Math.max(0,.55 - sonar.age/2800)})`; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(W/2, -40, r, 0, 7); ctx.stroke();
-    ctx.beginPath(); ctx.arc(W/2, -40, r*.72, 0, 7); ctx.stroke();
-    if (sonar.age > 2800) sonar = null;
-  }
-  requestAnimationFrame(draw);
+function labelSprite(text, color){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  const g = c.getContext('2d');
+  g.font = '700 30px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 8;
+  g.fillStyle = color; g.fillText(text, 128, 32);
+  const t = new THREE.CanvasTexture(c);
+  const m = new THREE.SpriteMaterial({map:t, transparent:true, depthWrite:false});
+  const s = new THREE.Sprite(m); s.scale.set(11, 2.75, 1); return s;
 }
-cv.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-cv.addEventListener('click', e => {
-  let best = null, bd = 1e9;
-  for (const c of creatures){ const d = Math.hypot(e.clientX-c._x, e.clientY-c._y); if (d < Math.max(c.r*1.8,16) && d < bd){ bd = d; best = c; } }
-  if (best) openPanel(best); else closePanel();
+function silhouetteTex(){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const g = c.getContext('2d'); g.fillStyle = '#ffffff';
+  g.beginPath(); // simple fish silhouette
+  g.moveTo(18,64); g.quadraticCurveTo(70,18,150,30); g.quadraticCurveTo(205,38,238,14);
+  g.lineTo(228,64); g.lineTo(238,114); g.quadraticCurveTo(205,90,150,98); g.quadraticCurveTo(70,110,18,64); g.fill();
+  g.beginPath(); g.moveTo(120,34); g.quadraticCurveTo(150,4,176,30); g.quadraticCurveTo(150,26,120,34); g.fill();
+  return new THREE.CanvasTexture(c);
+}
+function rayTex(){
+  const c = document.createElement('canvas'); c.width = 64; c.height = 256;
+  const g = c.getContext('2d'), gr = g.createLinearGradient(0,0,0,256);
+  gr.addColorStop(0,'rgba(160,225,255,.85)'); gr.addColorStop(1,'rgba(160,225,255,0)');
+  g.fillStyle = gr;
+  const gr2 = g.createLinearGradient(0,0,64,0);
+  gr2.addColorStop(0,'rgba(0,0,0,1)'); gr2.addColorStop(.5,'rgba(0,0,0,0)'); gr2.addColorStop(1,'rgba(0,0,0,1)');
+  g.fillRect(0,0,64,256); g.globalCompositeOperation = 'destination-out'; g.fillStyle = gr2; g.fillRect(0,0,64,256);
+  return new THREE.CanvasTexture(c);
+}
+const TEX = {
+  glowUp:   radialTex('rgba(140,255,205,1)','rgba(0,232,135,0)'),
+  glowDown: radialTex('rgba(255,170,185,1)','rgba(255,93,122,0)'),
+  glowGrey: radialTex('rgba(200,215,220,1)','rgba(140,160,170,0)'),
+  snow:     radialTex('rgba(255,255,255,1)','rgba(255,255,255,0)'),
+  sil:      silhouetteTex(),
+  ray:      rayTex(),
+};
+
+/* ---- shared geometry ---- */
+const GEO = {
+  body:  new THREE.SphereGeometry(1, 22, 16),
+  eye:   new THREE.SphereGeometry(.16, 10, 8),
+  light: new THREE.SphereGeometry(.22, 10, 8),
+  spot:  new THREE.SphereGeometry(.09, 8, 6),
+  tail:  new THREE.ConeGeometry(.62, 1.7, 4),
+  fin:   new THREE.ConeGeometry(.42, 1.15, 4),
+  tent:  new THREE.ConeGeometry(.13, 1, 6),
+  proxy: new THREE.SphereGeometry(1, 8, 6),
+  rock:  new THREE.DodecahedronGeometry(1, 0),
+  coral: new THREE.ConeGeometry(.5, 1, 6),
+};
+const MAT = {
+  eye:  new THREE.MeshBasicMaterial({color:0xf4fff9}),
+  rock: new THREE.MeshStandardMaterial({color:0x0d2438, roughness:.95, flatShading:true}),
+  rockFar: new THREE.MeshStandardMaterial({color:0x081a2c, roughness:1, flatShading:true}),
+  bone: new THREE.MeshStandardMaterial({color:0xaebbb2, roughness:.9}),
+  proxy: new THREE.MeshBasicMaterial({transparent:true, opacity:0, depthWrite:false}),
+};
+
+/* ---- environment: floor, rocks, coral, silhouettes, snow, rays, surface ---- */
+const floor = new THREE.Mesh(new THREE.CircleGeometry(340, 40),
+  new THREE.MeshStandardMaterial({color:0x051423, roughness:1}));
+floor.rotation.x = -Math.PI/2; floor.position.y = FLOOR_Y; scene.add(floor);
+
+const envGroup = new THREE.Group(); scene.add(envGroup);
+for (let i=0;i<46;i++){ // rocks: foreground ones hug the frame edges, never block the centre
+  const near = i < 14;
+  const m = new THREE.Mesh(GEO.rock, near ? MAT.rock : MAT.rockFar);
+  const s = near ? 1.6+hash(i*3)*3.6 : 5+hash(i*7)*13;
+  m.scale.set(s*(0.7+hash(i)*0.9), s*(0.5+hash(i*2)*0.7), s*(0.7+hash(i*5)*0.8));
+  m.position.set(near ? (i%2? -1:1)*(30+hash(i*11)*40) : (hash(i*11)-.5)*230, yAt(hash(i*13)) - (hash(i*17)>.72 ? 20+hash(i)*22 : 0), near ? 9+hash(i*19)*16 : -30-hash(i*23)*55);
+  if (hash(i*17)>.72) m.position.y = FLOOR_Y + s*.25;
+  m.rotation.set(hash(i)*3, hash(i*2)*3, hash(i*3)*3);
+  envGroup.add(m);
+}
+for (let i=0;i<26;i++){ // coral clusters, mostly deep
+  const g = new THREE.Group();
+  const col = new THREE.Color().setHSL(.78+hash(i*3)*.14, .55, .32);
+  const mat = new THREE.MeshStandardMaterial({color:col, roughness:.6, emissive:col, emissiveIntensity:.18});
+  const n = 3+Math.floor(hash(i*5)*4);
+  for (let j=0;j<n;j++){
+    const cone = new THREE.Mesh(GEO.coral, mat);
+    cone.scale.set(.7+hash(i*j+1)*1.1, 2.2+hash(i*j+2)*4.4, .7+hash(i*j+3)*1.1);
+    cone.position.set((hash(i*j+4)-.5)*3.4, cone.scale.y*.45, (hash(i*j+5)-.5)*3.4);
+    cone.rotation.z = (hash(i*j+6)-.5)*.5;
+    g.add(cone);
+  }
+  g.position.set((hash(i*29)-.5)*190, FLOOR_Y + (hash(i*31)>.6 ? 0 : 26+hash(i)*46), -14-hash(i*37)*46);
+  envGroup.add(g);
+}
+const silhouettes = [];
+for (let i=0;i<15;i++){
+  const m = new THREE.SpriteMaterial({map:TEX.sil, color:0x06283f, transparent:true, opacity:.4+hash(i)*.25, depthWrite:false});
+  const s = new THREE.Sprite(m);
+  const sc = 16+hash(i*3)*22; s.scale.set(sc, sc/2, 1);
+  s.position.set((hash(i*41)-.5)*260, yAt(.05+hash(i*43)*.8), -70-hash(i*47)*40);
+  s.userData = {sp:.14+hash(i)*.3, ph:hash(i*53)*9};
+  if (hash(i*59)>.5) s.material.rotation = Math.PI;
+  scene.add(s); silhouettes.push(s);
+}
+const snowLayers = [];
+[[520,.5,.16],[360,1.0,.3],[210,1.9,.55]].forEach(([count,size,speed],li)=>{
+  const pos = new Float32Array(count*3);
+  for (let i=0;i<count;i++){ pos[i*3]=(Math.random()-.5)*260; pos[i*3+1]=FLOOR_Y+Math.random()*WORLD_H; pos[i*3+2]=-70+Math.random()*105; }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  const mat = new THREE.PointsMaterial({size, map:TEX.snow, transparent:true, opacity:.5, depthWrite:false, sizeAttenuation:true});
+  const pts = new THREE.Points(geo, mat); pts.userData = {speed, count};
+  scene.add(pts); snowLayers.push(pts);
 });
+const rays = [];
+for (let i=0;i<6;i++){
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(7+hash(i*3)*9, 78),
+    new THREE.MeshBasicMaterial({map:TEX.ray, transparent:true, opacity:.16, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide}));
+  m.position.set(-52+i*20+hash(i)*8, SURF_Y-30, -18-hash(i*7)*22);
+  m.rotation.z = .16; m.userData = {ph:hash(i*11)*9};
+  scene.add(m); rays.push(m);
+}
+const surfaceGlow = new THREE.Mesh(new THREE.PlaneGeometry(420, 200),
+  new THREE.MeshBasicMaterial({map:radialTex('rgba(190,240,255,.95)','rgba(120,220,255,0)'), transparent:true, opacity:.85, blending:THREE.AdditiveBlending, depthWrite:false}));
+surfaceGlow.rotation.x = -Math.PI/2; surfaceGlow.position.y = SURF_Y+4; scene.add(surfaceGlow);
+
+/* ---- fossils on the trench floor ---- */
+function makeFossil(i){
+  const g = new THREE.Group();
+  const spine = new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,7,7), MAT.bone);
+  spine.rotation.z = Math.PI/2; g.add(spine);
+  for (let r=0;r<4;r++){
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(1.5-r*.16, .17, 6, 14, Math.PI), MAT.bone);
+    rib.position.x = -2.4+r*1.5; rib.rotation.y = Math.PI/2; rib.rotation.x = 0; g.add(rib);
+  }
+  const skull = new THREE.Mesh(GEO.body, MAT.bone);
+  skull.scale.set(1.7,1.15,1.25); skull.position.x = 4.6; g.add(skull);
+  const jaw = new THREE.Mesh(new THREE.BoxGeometry(1.7,.28,1), MAT.bone);
+  jaw.position.set(4.9,-.85,.0); jaw.rotation.z = -.28; g.add(jaw);
+  g.position.set((hash(i*67)-.5)*120, FLOOR_Y+.8, -4-hash(i*71)*30);
+  g.rotation.y = hash(i*73)*Math.PI*2;
+  const s = 1.5+hash(i*79)*1.3; g.scale.setScalar(s);
+  return g;
+}
+
+/* ---- creatures ---- */
+const creatures3d = [];
+const pickables = [];
+function makeCreature(c, i, maxLog, minLog){
+  const depthF = 1 - (Math.log10(Math.max(c.mcap,1))-minLog)/Math.max(maxLog-minLog,.001);
+  const grp = new THREE.Group();
+  const up = (c.change24||0) >= 0;
+  const colHex = c.dying ? 0x8a9aa0 : up ? 0x00e887 : 0xff5d7a;
+  const col = new THREE.Color(colHex);
+  const r = .85 + 1.55*Math.sqrt(c.mcap/Math.pow(10,maxLog)); // body radius from market cap
+  const glow = c.anomalyScore/100;
+
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: col.clone().multiplyScalar(.34), roughness:.32, metalness:.05,
+    emissive: col, emissiveIntensity:.28+glow*.5, transparent:true, opacity:.96});
+  const body = new THREE.Mesh(GEO.body, bodyMat);
+  body.scale.set(r*1.55, r*.78, r*.62);
+  grp.add(body);
+  // lit belly light-organ
+  const bellyMat = new THREE.MeshBasicMaterial({color: colHex});
+  const belly = new THREE.Mesh(GEO.light, bellyMat);
+  belly.position.set(r*.35, -r*.62, 0); belly.scale.setScalar(r*.9);
+  grp.add(belly);
+  // eye
+  const eye = new THREE.Mesh(GEO.eye, MAT.eye);
+  eye.position.set(r*1.28, r*.3, r*.34); eye.scale.setScalar(r*.8); grp.add(eye);
+  const eye2 = eye.clone(); eye2.position.z = -r*.34; grp.add(eye2);
+  // glow spots grow with evolution stage
+  const spots = [];
+  const nSpots = c.evolutionStage>=3 ? 6 : c.evolutionStage==2 ? 4 : c.evolutionStage==1 ? 3 : 1;
+  for (let sIdx=0;sIdx<nSpots;sIdx++){
+    const sp = new THREE.Mesh(GEO.spot, bellyMat);
+    const a = (sIdx/nSpots)*Math.PI*1.2 - .6;
+    sp.position.set(Math.cos(a)*r*1.1, Math.sin(a)*r*.55+ r*.1, r*.6);
+    sp.scale.setScalar(r*(0.8+hash(i*13+sIdx)*.7));
+    grp.add(sp); spots.push(sp);
+    if (sIdx%2===0){ const sp2 = sp.clone(); sp2.position.z = -r*.6; grp.add(sp2); spots.push(sp2); }
+  }
+  // tail (undulates) + fins (translucent)
+  const finMat = new THREE.MeshPhysicalMaterial({color:col, roughness:.4, transparent:true, opacity:.42,
+    emissive:col, emissiveIntensity:.35, side:THREE.DoubleSide});
+  const tail = new THREE.Group(); tail.position.set(-r*1.45, 0, 0);
+  const tailFin = new THREE.Mesh(GEO.tail, finMat);
+  tailFin.rotation.z = Math.PI/2; tailFin.rotation.y = Math.PI/2;
+  tailFin.scale.set(1, r*1.15, r*.16); tail.add(tailFin); grp.add(tail);
+  const fins = [];
+  [-1,1].forEach(side=>{
+    const pivot = new THREE.Group(); pivot.position.set(r*.25, -r*.3, side*r*.55);
+    const fin = new THREE.Mesh(GEO.fin, finMat);
+    fin.scale.set(r*.8, r*.95, r*.1); fin.position.y = -r*.5; fin.rotation.x = side*.5;
+    pivot.add(fin); grp.add(pivot); fins.push({pivot, side});
+  });
+  if (c.evolutionStage >= 1){ // dorsal fin
+    const d = new THREE.Mesh(GEO.fin, finMat);
+    d.scale.set(r*.9, r*1.0, r*.1); d.position.set(-r*.1, r*.85, 0); d.rotation.z = -.35;
+    grp.add(d);
+  }
+  // tentacles for evolved stages — animated sine sway, glow tips at stage 3
+  const tentacles = [];
+  if (c.evolutionStage >= 2){
+    const n = c.evolutionStage>=3 ? 6 : 4;
+    for (let tIdx=0;tIdx<n;tIdx++){
+      const pivot = new THREE.Group();
+      const fx = r*(.75 - tIdx*(1.5/Math.max(n-1,1)));
+      pivot.position.set(fx, -r*.6, (hash(i*17+tIdx)-.5)*r*.5);
+      const len = r*(1.5+hash(i*19+tIdx)*1.1);
+      const tent = new THREE.Mesh(GEO.tent, finMat);
+      tent.scale.set(r*1.4, len, r*1.4); tent.position.y = -len/2; tent.rotation.x = Math.PI;
+      pivot.add(tent);
+      if (c.evolutionStage>=3){
+        const tip = new THREE.Mesh(GEO.spot, bellyMat);
+        tip.position.y = -len; tip.scale.setScalar(r*1.5); pivot.add(tip);
+      }
+      grp.add(pivot); tentacles.push({pivot, ph:tIdx*1.13});
+    }
+  }
+  // halo sprite — the anomaly glow
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: c.dying ? TEX.glowGrey : up ? TEX.glowUp : TEX.glowDown,
+    transparent:true, opacity:.14+glow*.5, blending:THREE.AdditiveBlending, depthWrite:false}));
+  halo.scale.setScalar(r*(7+glow*7)); grp.add(halo);
+  // symbol label (shown on sonar hit / hover / select)
+  const label = labelSprite(c.symbol, c.dying ? '#cfe0e2' : up ? '#a9ffd9' : '#ffc2cd');
+  label.position.y = r*2.1; label.material.opacity = 0; label.visible = false; grp.add(label);
+  // invisible pick proxy (raycast still intersects visible=false meshes; saves a draw call each)
+  const proxy = new THREE.Mesh(GEO.proxy, MAT.proxy);
+  proxy.visible = false;
+  proxy.scale.setScalar(Math.max(r*2.3, 2.2)); proxy.userData.creature = c;
+  grp.add(proxy); pickables.push(proxy);
+
+  const base = new THREE.Vector3(
+    (hash(i*83)-.5)*94 + Math.sin(i*2.39)*8,
+    yAt(.05 + depthF*.8) + (hash(i*89)-.5)*4,
+    -40 + hash(i*97)*54);
+  grp.position.copy(base);
+  scene.add(grp);
+  const rec = {data:c, grp, bodyMat, bellyMat, halo, label, tail, fins, tentacles, spots,
+    base, r, glow, phase:hash(i*101)*Math.PI*2,
+    rate:.7 + Math.min(Math.abs(c.change24||0),40)/40*2.4, flash:0, sinkPh:hash(i*103)*9};
+  creatures3d.push(rec);
+  return rec;
+}
+
+/* ---- sonar shells ---- */
+const sonarShells = [];
+function fireSonarVisual(){
+  for (let k=0;k<2;k++){
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 36, 24),
+      new THREE.MeshBasicMaterial({color:0x2bffb0, wireframe:true, transparent:true, opacity:.34, depthWrite:false}));
+    m.position.copy(camera.position); m.userData = {born:performance.now()+k*420, r:0};
+    scene.add(m); sonarShells.push(m);
+  }
+}
+
+/* ============================== interaction / dive ============================== */
+let diveFrac = clamp(parseFloat(QS.get('dive')||'0.04'), 0, 1), targetDive = diveFrac;
+let camY = yAt(diveFrac)+10, pointer = {x:0, y:0}, selected = null, hovered = null;
+let dragStart = null, dragMoved = 0;
+addEventListener('wheel', e => { targetDive = clamp(targetDive + e.deltaY*.00042, 0, 1); }, {passive:true});
+canvas.addEventListener('pointerdown', e => { dragStart = {y:e.clientY, dive:targetDive}; dragMoved = 0; });
+addEventListener('pointermove', e => {
+  pointer.x = (e.clientX/innerWidth)*2-1; pointer.y = (e.clientY/innerHeight)*2-1;
+  if (dragStart){ const dy = e.clientY - dragStart.y; dragMoved = Math.max(dragMoved, Math.abs(dy));
+    targetDive = clamp(dragStart.dive + dy*.0011, 0, 1); }
+});
+addEventListener('pointerup', () => { dragStart = null; });
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') targetDive = clamp(targetDive+.07,0,1);
+  if (e.key === 'ArrowUp') targetDive = clamp(targetDive-.07,0,1);
+});
+const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2();
+function pickAt(cx, cy){
+  ndc.set((cx/innerWidth)*2-1, -(cy/innerHeight)*2+1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects(pickables, false);
+  return hits.length ? hits[0].object.userData.creature : null;
+}
+canvas.addEventListener('click', e => {
+  if (dragMoved > 7) return;
+  const c = pickAt(e.clientX, e.clientY);
+  if (c) openPanel(c); else closePanel();
+});
+canvas.addEventListener('pointermove', e => { if (!dragStart) hovered = pickAt(e.clientX, e.clientY); });
+window.__abyssPick = pickAt; // QA hook: lets headless checks verify raycast picking
+
+/* ============================== panel / sonar UI (phase-1 behaviour) ============================== */
 const EVO = ['Fading — sinking toward the trench','Drifter — holding its depth','Evolving — fins grown from sustained volume','Apex glow — tentacled, patterned, impossible to miss'];
 function openPanel(c){
   selected = c;
@@ -286,7 +533,6 @@ function openPanel(c){
   document.getElementById('pScore').textContent = c.anomalyScore;
   document.getElementById('pReasons').innerHTML = c.anomalyReasons.map(r=>`<li>${r}</li>`).join('');
   document.getElementById('pVolRatio').textContent = c.volumeRatio ? `24h volume vs its own 7d baseline: ${c.volumeRatio}x` : 'Baseline history not sampled for this creature yet';
-  // sparkline chart
   const ch = document.getElementById('chart'), g = ch.getContext('2d');
   g.clearRect(0,0,ch.width,ch.height);
   const pts = c.sparkline && c.sparkline.length>2 ? c.sparkline : [c.price*.97, c.price*.99, c.price*1.01, c.price];
@@ -299,20 +545,140 @@ function openPanel(c){
 }
 function closePanel(){ selected = null; document.getElementById('panel').classList.remove('open'); }
 document.getElementById('panelClose').onclick = closePanel;
+let sonarHits = new Set();
 document.getElementById('sonarBtn').onclick = () => {
-  sonar = { start: performance.now(), age: 0, hit: new Set() };
-  const hits = [...creatures].sort((a,b)=>b.anomalyScore-a.anomalyScore).slice(0,6);
-  hits.forEach(c => sonar.hit.add(c.id));
+  fireSonarVisual();
+  const hits = [...rawCreatures].sort((a,b)=>b.anomalyScore-a.anomalyScore).slice(0,6);
+  sonarHits = new Set(hits.map(c=>c.id));
+  for (const rec of creatures3d) if (sonarHits.has(rec.data.id)) rec.flash = 1;
   document.getElementById('contactsBody').className = '';
   document.getElementById('contactsBody').innerHTML = hits.map(c =>
     `<div class="row" data-id="${c.id}"><b>${c.symbol}</b> · anomaly ${c.anomalyScore}<div class="why">${c.anomalyReasons[0]}</div></div>`).join('');
   document.querySelectorAll('#contactsBody .row').forEach(el => el.onclick = () => {
-    const c = creatures.find(x => x.id === el.dataset.id); if (c) openPanel(c);
+    const c = rawCreatures.find(x => x.id === el.dataset.id); if (c) openPanel(c);
   });
   document.querySelector('#contacts h3').textContent = "Rex's sonar contacts";
   say(`“Sonar's back, and I hunt what it catches. <b>${hits.length} creatures</b> are lighting up in the dark — loudest is <b>${hits[0]?hits[0].symbol:''}</b> at anomaly ${hits[0]?hits[0].anomalyScore:''}. That's volume waking up before the surface notices. That's alpha.”`, 'rex');
 };
-load().catch(e => { document.getElementById('loading').textContent = 'Failed to dive — ' + e.message; });
+
+/* ============================== animation ============================== */
+const bgTop = new THREE.Color('#0d4a6e'), bgBot = new THREE.Color('#01040a');
+const fogTop = new THREE.Color('#0a4266'), fogBot = new THREE.Color('#010409');
+const tmpC = new THREE.Color();
+const depthMEl = document.getElementById('depthM'), depthZoneEl = document.getElementById('depthZone'),
+      depthMarker = document.getElementById('depthMarker');
+let lastZone = '', lastM = -1;
+const fpsEl = document.getElementById('fps');
+if (QS.has('fps')) fpsEl.style.display = 'block';
+let frames = 0, fpsT = performance.now();
+
+function animate(t){
+  const time = t*.001;
+  // dive easing + idle bob + pointer parallax
+  diveFrac += (targetDive - diveFrac)*.055;
+  const targetCamY = yAt(diveFrac) + 9;
+  camY += (targetCamY - camY)*.06;
+  camera.position.set(pointer.x*4.5, camY + Math.sin(time*.4)*1.1 - pointer.y*2.2, 34);
+  camera.lookAt(pointer.x*7, camY - lerp(8, 2.2, diveFrac) - pointer.y*3, -12);
+  headlamp.position.copy(camera.position);
+  // depth-driven atmosphere
+  const f = diveFrac;
+  scene.background.copy(tmpC.copy(bgTop).lerp(bgBot, Math.pow(f,.8)));
+  scene.fog.color.copy(tmpC.copy(fogTop).lerp(fogBot, f));
+  scene.fog.density = lerp(.0038, .0105, f);
+  sun.intensity = lerp(1.5, .12, clamp(f*1.6,0,1));
+  amb.intensity = lerp(.55, .3, f);
+  surfaceGlow.material.opacity = .85*(1-clamp((f-.05)*2.4,0,1));
+  for (const r of rays){ r.material.opacity = .16*(1-clamp((f-.02)*2.2,0,1)) * (0.8+0.2*Math.sin(time*.3+r.userData.ph)); }
+  // depth meter
+  const metres = Math.round(f*MAX_METRES);
+  if (metres !== lastM){ depthMEl.textContent = metres.toLocaleString()+' m'; lastM = metres; }
+  const zn = zoneAt(f).name;
+  if (zn !== lastZone){ depthZoneEl.textContent = zn; lastZone = zn; }
+  depthMarker.style.top = (f*100)+'%';
+  // creatures
+  for (const rec of creatures3d){
+    const c = rec.data, tt = time*rec.rate + rec.phase;
+    let sink = 0;
+    if (c.dying) sink = -Math.abs(Math.sin(time*.07+rec.sinkPh))*7 - 2;
+    rec.grp.position.set(
+      rec.base.x + Math.sin(time*.14*rec.rate + rec.phase)*3.2,
+      rec.base.y + Math.sin(tt*.6)*1.1 + sink,
+      rec.base.z + Math.cos(time*.1*rec.rate + rec.phase)*1.6);
+    rec.grp.rotation.y = Math.sin(time*.2*rec.rate + rec.phase)*.38;
+    rec.grp.rotation.z = Math.sin(tt*.5)*.09;
+    // undulation: tail sweeps, fins flap, tentacles sway
+    rec.tail.rotation.y = Math.sin(tt*2.6)*.55;
+    for (const fn of rec.fins) fn.pivot.rotation.x = fn.side*(0.25+Math.sin(tt*3.1)*0.5);
+    for (const tn of rec.tentacles){ tn.pivot.rotation.x = Math.sin(tt*1.7+tn.ph)*.34; tn.pivot.rotation.z = Math.cos(tt*1.3+tn.ph)*.26; }
+    // glow pulse (+ dying flicker, + sonar flash)
+    let pulse = .78 + .22*Math.sin(tt*2.2);
+    if (c.dying && hash(Math.floor(t/140)+rec.phase) > .82) pulse *= .3;
+    rec.flash = Math.max(0, rec.flash - .006);
+    const boost = rec.flash*1.6;
+    rec.bodyMat.emissiveIntensity = (.22 + rec.glow*.55)*pulse + boost;
+    rec.halo.material.opacity = clamp((.13 + rec.glow*.5)*pulse + rec.flash*.55, 0, 1);
+    rec.bellyMat.color.setHex(c.dying ? 0x9fb4ba : (c.change24||0)>=0 ? 0x4dffb0 : 0xff8299);
+    const showLabel = rec.flash > .25 || hovered === c || selected === c;
+    rec.label.material.opacity += ((showLabel?1:0) - rec.label.material.opacity)*.18;
+    rec.label.visible = rec.label.material.opacity > .02;
+  }
+  // marine snow — three depths, three speeds
+  for (const layer of snowLayers){
+    const pos = layer.geometry.attributes.position;
+    const fall = layer.userData.speed*.045;
+    for (let i=0;i<layer.userData.count;i++){
+      let y = pos.getY(i) - fall;
+      if (y < FLOOR_Y) y = SURF_Y + 6;
+      pos.setY(i, y);
+      pos.setX(i, pos.getX(i) + Math.sin(time*.5 + i)*0.004);
+    }
+    pos.needsUpdate = true;
+  }
+  for (const s of silhouettes){ s.position.x += Math.sin(time*.05+s.userData.ph)*.008 + s.userData.sp*.004; if (s.position.x>150) s.position.x = -150; }
+  // sonar shells expand; light creatures as the wavefront passes
+  for (let i=sonarShells.length-1;i>=0;i--){
+    const sh = sonarShells[i];
+    if (t < sh.userData.born) { sh.visible = false; continue; }
+    sh.visible = true;
+    sh.userData.r = (t - sh.userData.born)*.055;
+    const r = sh.userData.r;
+    sh.scale.setScalar(Math.max(r,.001));
+    sh.material.opacity = .34*(1 - r/190);
+    if (r > 190){ scene.remove(sh); sh.geometry.dispose(); sh.material.dispose(); sonarShells.splice(i,1); continue; }
+    for (const rec of creatures3d){
+      const d = rec.grp.position.distanceTo(camera.position);
+      if (Math.abs(d - r) < 5 && rec.flash < .8) rec.flash = Math.min(1, rec.flash + .35);
+    }
+  }
+  canvas.style.cursor = hovered ? 'pointer' : 'crosshair';
+  renderer.render(scene, camera);
+  if (fpsEl.style.display === 'block'){
+    frames++;
+    if (t - fpsT > 600){ fpsEl.textContent = Math.round(frames*1000/(t-fpsT))+' fps · '+creatures3d.length+' creatures'; frames = 0; fpsT = t; }
+  }
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+/* ============================== boot ============================== */
+loadData().then(() => {
+  const maxLog = Math.log10(Math.max(...rawCreatures.map(c=>c.mcap), 10));
+  const minLog = Math.log10(Math.min(...rawCreatures.map(c=>c.mcap)));
+  rawCreatures.forEach((c,i)=> makeCreature(c, i, maxLog, minLog));
+  rawTrench.slice(0,16).forEach((c,i)=> {
+    const g = makeFossil(i); scene.add(g);
+    const proxy = new THREE.Mesh(GEO.proxy, MAT.proxy);
+    proxy.visible = false;
+    proxy.scale.setScalar(9); proxy.position.copy(g.position).y += 2; proxy.userData.creature = c;
+    scene.add(proxy); pickables.push(proxy);
+  });
+  if (QS.has('sonar')) setTimeout(()=> document.getElementById('sonarBtn').click(), 900);
+  renderer.setAnimationLoop(animate);
+}).catch(e => { document.getElementById('loading').textContent = 'Failed to dive — ' + e.message; });
 </script>
 </body>
 </html>
