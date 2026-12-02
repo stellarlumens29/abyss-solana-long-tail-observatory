@@ -53,13 +53,13 @@ function buildOcean(markets, stories, pools) {
     let score;
     if (story) {
       score = clamp(Math.round(50 * Math.log2(Math.max(story.ratio, 0.05)) + 50), 0, 100);
-      if (story.ratio >= 1.5) reasons.push(`24h volume is ${story.ratio.toFixed(1)}x its own 7-day baseline`);
-      else if (story.ratio <= 0.6) reasons.push(`volume faded to ${story.ratio.toFixed(1)}x its 7-day baseline`);
-      else reasons.push("volume is close to its own 7-day baseline");
+      if (story.ratio >= 1.5) reasons.push(`24h volume is ${story.ratio.toFixed(1)}x its own 7 day baseline`);
+      else if (story.ratio <= 0.6) reasons.push(`volume faded to ${story.ratio.toFixed(1)}x its 7 day baseline`);
+      else reasons.push("volume is close to its own 7 day baseline");
     } else {
       const z = Math.log2(Math.max(ratio, 1e-6) / Math.max(medRatio, 1e-6));
       score = clamp(Math.round(50 + 22 * z), 0, 100);
-      reasons.push(ratio > medRatio * 2 ? `volume is ${(ratio / medRatio).toFixed(1)}x the long-tail median relative to market cap` : "volume relative to market cap is near the long-tail median");
+      reasons.push(ratio > medRatio * 2 ? `volume is ${(ratio / medRatio).toFixed(1)}x the long tail median relative to market cap` : "volume relative to market cap is near the long tail median");
     }
     const ch24 = r.price_change_percentage_24h_in_currency ?? r.price_change_percentage_24h ?? 0;
     if (Math.abs(ch24) >= 10) reasons.push(`price moved ${ch24.toFixed(1)}% in 24h while attention built`);
@@ -133,41 +133,41 @@ async function getHistory(ctx) {
   const days = [];
   for (let offset = 6; offset >= 1; offset--) days.push(backfillDay(ocean, offset));
   days.push({ date: new Date().toISOString().slice(0, 10), kind: "snapshot", creatures: ocean.creatures, trench: ocean.trench });
-  return { days, note: "On this deployed host, past days are reconstructed (backfill) from each creature's real 7-day CoinGecko price/volume series; the self-hosted edition also persists real daily snapshots." };
+  return { days, note: "On this deployed host, past days are reconstructed (backfill) from each creature's real 7 day CoinGecko price/volume series; the self hosted edition also persists real daily snapshots." };
 }
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
-const fmtUSD = (v) => v == null ? "–" : v >= 1e9 ? "$" + (v / 1e9).toFixed(2) + "B" : v >= 1e6 ? "$" + (v / 1e6).toFixed(2) + "M" : v >= 1e3 ? "$" + (v / 1e3).toFixed(1) + "K" : "$" + (+v).toFixed(2);
+const fmtUSD = (v) => v == null ? "n/a" : v >= 1e9 ? "$" + (v / 1e9).toFixed(2) + "B" : v >= 1e6 ? "$" + (v / 1e6).toFixed(2) + "M" : v >= 1e3 ? "$" + (v / 1e3).toFixed(1) + "K" : "$" + (+v).toFixed(2);
 function reportData(ocean) {
   const top = [...ocean.creatures].sort((a, b) => b.anomalyScore - a.anomalyScore).slice(0, 5);
   return { brightest: top[0], top, newestFossil: ocean.trench[0], date: new Date().toISOString().slice(0, 10), count: ocean.creatures.length, fossils: ocean.trench.length };
 }
 function reportSVG(ocean, logo) {
   const r = reportData(ocean);
-  const rows = r.top.map((c, i) => `<text x="70" y="${452 + i * 44}" font-size="24" fill="${i === 0 ? "#00e887" : "#dff7ec"}">${i + 1}. ${esc(c.symbol)} — anomaly ${c.anomalyScore} · ${fmtUSD(c.volume)} vol</text>`).join("");
+  const rows = r.top.map((c, i) => `<text x="70" y="${452 + i * 44}" font-size="24" fill="${i === 0 ? "#00e887" : "#dff7ec"}">${i + 1}. ${esc(c.symbol)}, anomaly ${c.anomalyScore} · ${fmtUSD(c.volume)} vol</text>`).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
 <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d4a6e"/><stop offset=".55" stop-color="#04263e"/><stop offset="1" stop-color="#01040a"/></linearGradient></defs>
 <rect width="1080" height="1350" fill="url(#bg)"/>
 ${Array.from({ length: 60 }, (_, i) => `<circle cx="${(i * 173) % 1080}" cy="${(i * 311) % 1250}" r="${1 + (i % 3)}" fill="#bfeee0" opacity=".5"/>`).join("")}
 <text x="70" y="120" font-family="Arial, sans-serif" font-size="72" font-weight="800" letter-spacing="14" fill="#eafff5">ABYSS</text>
-<text x="70" y="168" font-family="Arial, sans-serif" font-size="26" letter-spacing="4" fill="#8fb8a8">DAILY DEEP-DIVE · ${r.date}</text>
+<text x="70" y="168" font-family="Arial, sans-serif" font-size="26" letter-spacing="4" fill="#8fb8a8">DAILY DEEP DIVE · ${r.date}</text>
 <text x="70" y="262" font-family="Arial, sans-serif" font-size="30" fill="#8fb8a8">BRIGHTEST CREATURE IN THE DARK</text>
-<text x="70" y="330" font-family="Arial, sans-serif" font-size="64" font-weight="800" fill="#00e887">${esc(r.brightest?.symbol || "–")}</text>
-<text x="70" y="378" font-family="Arial, sans-serif" font-size="26" fill="#dff7ec">${esc(r.brightest?.name || "")} · anomaly ${r.brightest?.anomalyScore ?? "–"} · price ${fmtUSD(r.brightest?.price)}</text>
+<text x="70" y="330" font-family="Arial, sans-serif" font-size="64" font-weight="800" fill="#00e887">${esc(r.brightest?.symbol || "n/a")}</text>
+<text x="70" y="378" font-family="Arial, sans-serif" font-size="26" fill="#dff7ec">${esc(r.brightest?.name || "")} · anomaly ${r.brightest?.anomalyScore ?? "n/a"} · price ${fmtUSD(r.brightest?.price)}</text>
 <text x="70" y="416" font-family="Arial, sans-serif" font-size="22" fill="#8fb8a8">${esc((r.brightest?.anomalyReasons || [""])[0])}</text>
 ${rows}
 <text x="70" y="716" font-family="Arial, sans-serif" font-size="30" fill="#8fb8a8">NEWEST FOSSIL IN THE TRENCH</text>
-<text x="70" y="772" font-family="Arial, sans-serif" font-size="44" font-weight="800" fill="#9fb4ba">${esc(r.newestFossil?.symbol || "–")}</text>
-<text x="70" y="816" font-family="Arial, sans-serif" font-size="24" fill="#dff7ec">${esc(r.newestFossil?.name || "")} · 24h volume ${fmtUSD(r.newestFossil?.volume)} — gone quiet, sunk, fossilised</text>
+<text x="70" y="772" font-family="Arial, sans-serif" font-size="44" font-weight="800" fill="#9fb4ba">${esc(r.newestFossil?.symbol || "n/a")}</text>
+<text x="70" y="816" font-family="Arial, sans-serif" font-size="24" fill="#dff7ec">${esc(r.newestFossil?.name || "")} · 24h volume ${fmtUSD(r.newestFossil?.volume)}, gone quiet, sunk, fossilised</text>
 <text x="70" y="900" font-family="Arial, sans-serif" font-size="24" fill="#8fb8a8">${r.count} creatures observed · ${r.fossils} fossils in the trench</text>
 <g transform="translate(70,1120)"><rect width="430" height="72" rx="12" fill="#f4fbf6"/><text x="18" y="46" font-family="Arial, sans-serif" font-size="24" font-weight="600" fill="#0d1217">Powered by</text><g transform="translate(150,14) scale(1.9)">${logo || ""}</g></g>
-<text x="70" y="1240" font-family="Arial, sans-serif" font-size="19" fill="#8fb8a8">Price data by CoinGecko · On-chain data provided by GeckoTerminal</text>
+<text x="70" y="1240" font-family="Arial, sans-serif" font-size="19" fill="#8fb8a8">Price data by CoinGecko · On chain data provided by GeckoTerminal</text>
 <text x="70" y="1272" font-family="Arial, sans-serif" font-size="17" fill="#5f8577">ABYSS is an independent hackathon project, not endorsed or sponsored by CoinGecko</text>
 </svg>`;
 }
 function reportHTML(ocean) {
   const r = reportData(ocean);
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>ABYSS Daily Deep-Dive — ${r.date}</title>
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>ABYSS Daily Deep Dive · ${r.date}</title>
 <style>body{margin:0;background:#010a18;color:#dff7ec;font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;display:flex;justify-content:center;padding:28px}
 .poster{width:min(680px,94vw);background:linear-gradient(180deg,#0d4a6e,#04263e 55%,#01040a);border:1px solid rgba(0,232,135,.25);border-radius:22px;padding:38px 42px}
 h1{letter-spacing:.35em;margin:0;font-size:40px}.sub{color:#8fb8a8;letter-spacing:.2em;font-size:13px;margin-top:6px}
@@ -175,15 +175,15 @@ h3{color:#8fb8a8;letter-spacing:.14em;font-size:14px;margin:30px 0 6px}.big{font
 .fossil{font-size:30px;font-weight:800;color:#9fb4ba}.row{padding:6px 0;border-bottom:1px solid rgba(0,232,135,.12)}
 .attr{margin-top:30px;background:#f4fbf6;border-radius:10px;padding:8px 14px;display:inline-flex;gap:9px;align-items:center;color:#0d1217;font-weight:600;font-size:14px}
 .fine{color:#5f8577;font-size:12.5px;margin-top:12px;line-height:1.6}a{color:#00e887}</style></head><body>
-<div class="poster"><h1>ABYSS</h1><div class="sub">DAILY DEEP-DIVE · ${r.date} · SOLANA LONG TAIL OBSERVATORY</div>
+<div class="poster"><h1>ABYSS</h1><div class="sub">DAILY DEEP DIVE · ${r.date} · SOLANA LONG TAIL OBSERVATORY</div>
 <h3>BRIGHTEST CREATURE IN THE DARK</h3><div class="big">${esc(r.brightest?.symbol)}</div>
 <div>${esc(r.brightest?.name)} · anomaly ${r.brightest?.anomalyScore} · price ${fmtUSD(r.brightest?.price)} · ${esc((r.brightest?.anomalyReasons || [""])[0])}</div>
-<h3>REX'S SONAR BOARD</h3>${r.top.map((c, i) => `<div class="row">${i + 1}. <b>${esc(c.symbol)}</b> — anomaly ${c.anomalyScore} · ${fmtUSD(c.volume)} volume</div>`).join("")}
+<h3>REX'S SONAR BOARD</h3>${r.top.map((c, i) => `<div class="row">${i + 1}. <b>${esc(c.symbol)}</b>, anomaly ${c.anomalyScore} · ${fmtUSD(c.volume)} volume</div>`).join("")}
 <h3>NEWEST FOSSIL IN THE TRENCH</h3><div class="fossil">${esc(r.newestFossil?.symbol)}</div>
-<div>${esc(r.newestFossil?.name)} · 24h volume ${fmtUSD(r.newestFossil?.volume)} — gone quiet, sunk, fossilised</div>
+<div>${esc(r.newestFossil?.name)} · 24h volume ${fmtUSD(r.newestFossil?.volume)}, gone quiet, sunk, fossilised</div>
 <div style="margin-top:22px;color:#8fb8a8">${r.count} creatures observed · ${r.fossils} fossils in the trench</div>
 <div class="attr"><span>Powered by</span><img src="/brand/coingecko-api-lockup.svg" alt="CoinGecko API" height="22"></div>
-<div class="fine">Price data by CoinGecko · On-chain data provided by GeckoTerminal<br>ABYSS is an independent hackathon project and is not endorsed or sponsored by CoinGecko<br><a href="/report.svg">Download this poster as SVG</a> · <a href="/">Back to the ocean</a></div>
+<div class="fine">Price data by CoinGecko · On chain data provided by GeckoTerminal<br>ABYSS is an independent hackathon project and is not endorsed or sponsored by CoinGecko<br><a href="/report.svg">Download this poster as SVG</a> · <a href="/">Back to the ocean</a></div>
 </div></body></html>`;
 }
 

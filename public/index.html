@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ABYSS — Solana Long Tail Observatory</title>
+<title>ABYSS · Solana Long Tail Observatory</title>
 <style>
   :root{
     --ink:#dff7ec; --dim:#8fb8a8; --accent:#00e887; --accent2:#19c2ff;
@@ -136,9 +136,9 @@
   </div>
   <div class="stats">
     <div class="stat"><i>Data</i><b><span id="badge">…</span></b></div>
-    <div class="stat"><i>Creatures</i><b id="stCount">–</b></div>
-    <div class="stat"><i>Brightest</i><b id="stBright">–</b></div>
-    <div class="stat"><i>Fossils</i><b id="stFossil">–</b></div>
+    <div class="stat"><i>Creatures</i><b id="stCount">n/a</b></div>
+    <div class="stat"><i>Brightest</i><b id="stBright">n/a</b></div>
+    <div class="stat"><i>Fossils</i><b id="stFossil">n/a</b></div>
   </div>
 </header>
 
@@ -147,7 +147,7 @@
 <div id="toolbar">
   <button id="helpBtn">? HOW TO USE</button>
   <button id="journalBtn">EXPEDITION <span class="cnt" id="tagCount">0 tagged</span></button>
-  <a href="/report" target="_blank" rel="noopener">DAILY DEEP-DIVE ↗</a>
+  <a href="/report" target="_blank" rel="noopener">DAILY DEEP DIVE ↗</a>
 </div>
 
 <div id="timemachine">
@@ -160,7 +160,7 @@
   <button class="close" id="journalClose">×</button>
   <div class="sym" style="color:var(--accent);letter-spacing:.2em;font-size:12px">EXPEDITION JOURNAL</div>
   <h2>Gekko's field notes</h2>
-  <div style="font-size:12.5px;color:var(--dim);line-height:1.55">Tag any creature from its data panel and Gekko writes its story here — price, volume, evolution, and whether it is sinking toward the trench.</div>
+  <div style="font-size:12.5px;color:var(--dim);line-height:1.55">Tag any creature from its data panel and Gekko writes its story here: price, volume, evolution, and whether it is sinking toward the trench.</div>
   <div id="journalBody"><div class="empty">No creatures tagged yet. Click a creature, then press “Tag to follow”.</div></div>
 </aside>
 
@@ -168,13 +168,13 @@
   <div class="who">Gekko · Observatory Guide</div>
   <h2>How to use the Abyss</h2>
   <ol>
-    <li><b>Dive:</b> scroll, drag, or use ↑ / ↓ keys. The <b>depth meter</b> on the left shows your metres and zone — Sunlight at the top, then Twilight, Midnight, Abyssal, and the Trench at the bottom. The deeper a creature lives, the smaller its market cap rank.</li>
-    <li><b>Read a creature:</b> body size = market cap · glow brightness = anomaly score (how hard its volume is pumping vs its own 7-day baseline) · colour = 24h direction (green up, red down) · fins, glow spots and tentacles = evolution stage from sustained volume · a flickering, sinking creature is dying toward the trench.</li>
-    <li><b>Sonar Ping:</b> press the big SONAR PING button. The wave lights up the creatures whose volume just woke up, and <b>Rex</b> lists his top contacts on the left — click one to inspect it.</li>
-    <li><b>Inspect:</b> click any creature (or fossil) for its full data panel — price, changes, volume, anomaly reasons, and its on-chain pool liquidity where GeckoTerminal has one.</li>
+    <li><b>Dive:</b> scroll, drag, or use ↑ / ↓ keys. The <b>depth meter</b> on the left shows your metres and zone: Sunlight at the top, then Twilight, Midnight, Abyssal, and the Trench at the bottom. The deeper a creature lives, the smaller its market cap rank.</li>
+    <li><b>Read a creature:</b> body size = market cap · glow brightness = anomaly score (how hard its volume is pumping vs its own 7 day baseline) · colour = 24h direction (green up, red down) · fins, glow spots and tentacles = evolution stage from sustained volume · a flickering, sinking creature is dying toward the trench.</li>
+    <li><b>Sonar Ping:</b> press the big SONAR PING button. The wave lights up the creatures whose volume just woke up, and <b>Rex</b> lists his top contacts on the left. Click one to inspect it.</li>
+    <li><b>Inspect:</b> click any creature (or fossil) for its full data panel: price, changes, volume, anomaly reasons, and its on chain pool liquidity where GeckoTerminal has one.</li>
     <li><b>Expedition:</b> in the data panel press <b>“Tag to follow”</b>, then open EXPEDITION (top right). Gekko's journal narrates each tagged creature's story from the real numbers.</li>
-    <li><b>Fossil Time Machine:</b> drag the slider above the sonar button to replay the last 7 days of glow and scores. Days labelled SNAPSHOT are real saved daily snapshots; BACKFILL days are honestly reconstructed from each creature's real 7-day CoinGecko series.</li>
-    <li><b>Daily Deep-Dive:</b> the DAILY DEEP-DIVE button (top right) opens today's shareable poster — brightest creature and newest fossil, generated from live data.</li>
+    <li><b>Fossil Time Machine:</b> drag the slider above the sonar button to replay the last 7 days of glow and scores. Days labelled SNAPSHOT are real saved daily snapshots; BACKFILL days are honestly reconstructed from each creature's real 7 day CoinGecko series.</li>
+    <li><b>Daily Deep Dive:</b> the DAILY DEEP DIVE button (top right) opens today's shareable poster: brightest creature and newest fossil, generated from live data.</li>
   </ol>
   <button class="go" id="helpGo">START DIVING</button>
 </div></div>
@@ -185,33 +185,33 @@
 
 <aside id="contacts">
   <h3>Sonar contacts</h3>
-  <div class="empty" id="contactsBody">The surface is what everyone watches. Fire a sonar ping and the creatures lighting up in the dark — the ones whose volume just woke up — will surface here.</div>
+  <div class="empty" id="contactsBody">The surface is what everyone watches. Fire a sonar ping and the creatures lighting up in the dark, the ones whose volume just woke up, will surface here.</div>
 </aside>
 
 <div id="guide">
-  <div id="bubble"><b class="gekko">Gekko · Observatory Guide:</b> “Welcome to the Abyss. Below the sunlight zone, a hundred Solana tokens glow in the dark. The brighter one burns, the harder its volume is pumping. Click any creature to inspect it — and when you want alpha, Rex hunts it on sonar.”</div>
+  <div id="bubble"><b class="gekko">Gekko · Observatory Guide:</b> “Welcome to the Abyss. Below the sunlight zone, a hundred Solana tokens glow in the dark. The brighter one burns, the harder its volume is pumping. Click any creature to inspect it, and when you want alpha, Rex hunts it on sonar.”</div>
   <div class="nameplate" id="nameplate"><span class="tag" id="npName">GEKKO</span><span class="role" id="npRole">CoinGecko mascot<br>observatory guide</span></div>
 </div>
 
 <aside id="panel">
   <button class="close" id="panelClose">×</button>
-  <div class="sym" id="pSym">—</div>
-  <h2 id="pName">—</h2>
-  <div class="evo" id="pEvo">—</div>
+  <div class="sym" id="pSym"></div>
+  <h2 id="pName"></h2>
+  <div class="evo" id="pEvo"></div>
   <div class="grid">
-    <div class="cell"><i>Price</i><b id="pPrice">–</b></div>
-    <div class="cell"><i>Market cap rank</i><b id="pRank">–</b></div>
-    <div class="cell"><i>24h change</i><b id="p24">–</b></div>
-    <div class="cell"><i>7d change</i><b id="p7">–</b></div>
-    <div class="cell"><i>24h volume</i><b id="pVol">–</b></div>
-    <div class="cell"><i>Market cap</i><b id="pMcap">–</b></div>
+    <div class="cell"><i>Price</i><b id="pPrice">n/a</b></div>
+    <div class="cell"><i>Market cap rank</i><b id="pRank">n/a</b></div>
+    <div class="cell"><i>24h change</i><b id="p24">n/a</b></div>
+    <div class="cell"><i>7d change</i><b id="p7">n/a</b></div>
+    <div class="cell"><i>24h volume</i><b id="pVol">n/a</b></div>
+    <div class="cell"><i>Market cap</i><b id="pMcap">n/a</b></div>
   </div>
   <canvas id="chart" width="640" height="220"></canvas>
-  <div class="score"><div class="n" id="pScore">–</div><div><b>Anomaly score</b><br><span style="color:var(--dim);font-size:12.5px">how hard this creature is lighting up versus its own normal</span></div></div>
+  <div class="score"><div class="n" id="pScore">n/a</div><div><b>Anomaly score</b><br><span style="color:var(--dim);font-size:12.5px">how hard this creature is lighting up versus its own normal</span></div></div>
   <ul class="reasons" id="pReasons"></ul>
   <div class="evo" id="pVolRatio"></div>
   <div id="pPool" style="display:none"></div>
-  <button id="tagBtn">☆ Tag to follow — Expedition</button>
+  <button id="tagBtn">☆ Tag to follow · Expedition</button>
   <div class="panelAttr">Price data by <a href="https://www.coingecko.com?utm_source=abyss&utm_medium=referral" target="_blank" rel="noopener">CoinGecko</a> · ABYSS is an independent hackathon project and is not endorsed or sponsored by CoinGecko</div>
 </aside>
 
@@ -219,9 +219,9 @@
 import * as THREE from 'three';
 
 /* ============================== data layer (unchanged phase-1 contract) ============================== */
-const fmt$ = v => v==null?'–':(v>=1e9?'$'+(v/1e9).toFixed(2)+'B':v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+v.toFixed(2));
-const fmtP = v => v==null?'–':'$'+(v>=100?v.toFixed(2):v>=1?v.toFixed(3):v.toPrecision(3));
-const pct = v => v==null?'–':(v>=0?'+':'')+v.toFixed(1)+'%';
+const fmt$ = v => v==null?'n/a':(v>=1e9?'$'+(v/1e9).toFixed(2)+'B':v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+v.toFixed(2));
+const fmtP = v => v==null?'n/a':'$'+(v>=100?v.toFixed(2):v>=1?v.toFixed(3):v.toPrecision(3));
+const pct = v => v==null?'n/a':(v>=0?'+':'')+v.toFixed(1)+'%';
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp = (a,b,t)=>a+(b-a)*t;
 const hash = n => { const s = Math.sin(n*127.1+311.7)*43758.5453; return s-Math.floor(s); };
@@ -237,10 +237,10 @@ async function loadData(){
   rawCreatures = data.creatures; rawTrench = data.trench; dataNote = data.note;
   document.getElementById('stCount').textContent = rawCreatures.length;
   const bright = [...rawCreatures].sort((a,b)=>b.anomalyScore-a.anomalyScore)[0];
-  document.getElementById('stBright').textContent = bright ? bright.symbol+' · '+bright.anomalyScore : '–';
+  document.getElementById('stBright').textContent = bright ? bright.symbol+' · '+bright.anomalyScore : 'n/a';
   document.getElementById('stFossil').textContent = rawTrench.length;
   document.getElementById('loading').style.display = 'none';
-  say(`“${dataNote}. The brightest creature down here right now is <b>${bright?bright.symbol:''}</b> — anomaly ${bright?bright.anomalyScore:''}. Ping the sonar and I'll call out who's waking up.”`);
+  say(`“${dataNote}. The brightest creature down here right now is <b>${bright?bright.symbol:''}</b>, anomaly ${bright?bright.anomalyScore:''}. Ping the sonar and I'll call out who's waking up.”`);
   return bright;
 }
 function say(html, who = 'gekko'){
@@ -588,14 +588,14 @@ canvas.addEventListener('pointermove', e => { if (!dragStart) hovered = pickAt(e
 window.__abyssPick = pickAt; // QA hook: lets headless checks verify raycast picking
 
 /* ============================== panel / sonar UI (phase-1 behaviour) ============================== */
-const EVO = ['Fading — sinking toward the trench','Drifter — holding its depth','Evolving — fins grown from sustained volume','Apex glow — tentacled, patterned, impossible to miss'];
+const EVO = ['Fading, sinking toward the trench','Drifter, holding its depth','Evolving, fins grown from sustained volume','Apex glow, tentacled, patterned, impossible to miss'];
 function openPanel(c){
   selected = c;
   document.getElementById('pSym').textContent = c.symbol + ' · SOLANA LONG TAIL';
   document.getElementById('pName').textContent = c.name;
-  document.getElementById('pEvo').textContent = 'Evolution stage ' + c.evolutionStage + ' — ' + EVO[c.evolutionStage];
+  document.getElementById('pEvo').textContent = 'Evolution stage ' + c.evolutionStage + ': ' + EVO[c.evolutionStage];
   document.getElementById('pPrice').textContent = fmtP(c.price);
-  document.getElementById('pRank').textContent = c.rank ? '#'+c.rank : '–';
+  document.getElementById('pRank').textContent = c.rank ? '#'+c.rank : 'n/a';
   const p24 = document.getElementById('p24'); p24.textContent = pct(c.change24); p24.className = (c.change24>=0?'up':'down');
   const p7 = document.getElementById('p7'); p7.textContent = pct(c.change7); p7.className = (c.change7>=0?'up':'down');
   document.getElementById('pVol').textContent = fmt$(c.volume);
@@ -606,7 +606,7 @@ function openPanel(c){
   const poolEl = document.getElementById('pPool');
   if (c.pool) {
     poolEl.style.display = 'block';
-    poolEl.innerHTML = `<b style="color:#fff">Top on-chain pool</b> · ${c.pool.name}${c.pool.dex ? ' on ' + c.pool.dex : ''}<br>Liquidity <b style="color:#fff">${fmt$(c.pool.liquidityUsd)}</b> · 24h pool volume <b style="color:#fff">${fmt$(c.pool.volume24h)}</b><br><span class="gtAttr">On-chain data provided by <img src="/brand/geckoterminal-lockup.svg" alt="GeckoTerminal" height="16"></span>`;
+    poolEl.innerHTML = `<b style="color:#fff">Top on chain pool</b> · ${c.pool.name}${c.pool.dex ? ' on ' + c.pool.dex : ''}<br>Liquidity <b style="color:#fff">${fmt$(c.pool.liquidityUsd)}</b> · 24h pool volume <b style="color:#fff">${fmt$(c.pool.volume24h)}</b><br><span class="gtAttr">On chain data provided by <img src="/brand/geckoterminal-lockup.svg" alt="GeckoTerminal" height="16"></span>`;
   } else poolEl.style.display = 'none';
   renderTagBtn(c);
   const ch = document.getElementById('chart'), g = ch.getContext('2d');
@@ -617,7 +617,7 @@ function openPanel(c){
   pts.forEach((v,i)=>{ const x = 14 + i*(ch.width-28)/(pts.length-1), y = ch.height-16 - ((v-mn)/rg)*(ch.height-32); i?g.lineTo(x,y):g.moveTo(x,y); });
   g.stroke();
   document.getElementById('panel').classList.add('open');
-  say(`“That's <b>${c.symbol}</b>. ${c.anomalyReasons[0]}. ${c.dying ? 'Careful — it is fading toward the trench.' : 'Stage '+c.evolutionStage+' of evolution down here.'}”`);
+  say(`“That's <b>${c.symbol}</b>. ${c.anomalyReasons[0]}. ${c.dying ? 'Careful, it is fading toward the trench.' : 'Stage '+c.evolutionStage+' of evolution down here.'}”`);
 }
 function closePanel(){ selected = null; document.getElementById('panel').classList.remove('open'); }
 document.getElementById('panelClose').onclick = closePanel;
@@ -634,7 +634,7 @@ document.getElementById('sonarBtn').onclick = () => {
     const c = rawCreatures.find(x => x.id === el.dataset.id); if (c) openPanel(c);
   });
   document.querySelector('#contacts h3').textContent = "Rex's sonar contacts";
-  say(`“Sonar's back, and I hunt what it catches. <b>${hits.length} creatures</b> are lighting up in the dark — loudest is <b>${hits[0]?hits[0].symbol:''}</b> at anomaly ${hits[0]?hits[0].anomalyScore:''}. That's volume waking up before the surface notices. That's alpha.”`, 'rex');
+  say(`“Sonar's back, and I hunt what it catches. <b>${hits.length} creatures</b> are lighting up in the dark, loudest is <b>${hits[0]?hits[0].symbol:''}</b> at anomaly ${hits[0]?hits[0].anomalyScore:''}. That's volume waking up before the surface notices. That's alpha.”`, 'rex');
 };
 
 /* ============================== phase 3: expedition, time machine, help ============================== */
@@ -644,20 +644,20 @@ function renderTagBtn(c){
   const b = document.getElementById('tagBtn');
   const on = tagged.has(c.id);
   b.classList.toggle('on', on);
-  b.textContent = on ? '★ Tagged — in your Expedition (tap to untag)' : '☆ Tag to follow — Expedition';
+  b.textContent = on ? '★ Tagged · in your Expedition (tap to untag)' : '☆ Tag to follow · Expedition';
   b.onclick = () => { tagged.has(c.id) ? tagged.delete(c.id) : tagged.add(c.id); saveTagged(); renderTagBtn(c); renderJournal(); };
 }
 saveTagged();
 function storyFor(c){
   const bits = [];
-  bits.push(`Price is ${fmtP(c.price)} — ${pct(c.change24)} in the last 24h and ${pct(c.change7)} across the week, so the week ${c.change7 >= 0 ? 'has been kind to it' : 'has not been kind to it'}.`);
+  bits.push(`Price is ${fmtP(c.price)}, ${pct(c.change24)} in the last 24h and ${pct(c.change7)} across the week, so the week ${c.change7 >= 0 ? 'has been kind to it' : 'has not been kind to it'}.`);
   if (c.volDays && c.volDays.length > 2) {
     const first = c.volDays[0].ratio, last = c.volDays[c.volDays.length - 1].ratio;
-    bits.push(last > first * 1.25 ? `Its volume woke up through the week — from ${first}x to ${last}x of its own baseline. The glow you see is earned.` : last < first * 0.7 ? `Its volume thinned out — from ${first}x down to ${last}x of baseline. The light is going out of this one.` : `Its volume held steady around ${last}x of baseline all week. A quiet, patient swimmer.`);
-  } else if (c.volumeRatio) bits.push(`Volume is running at ${c.volumeRatio}x its own 7-day baseline.`);
-  bits.push(`Evolution stage ${c.evolutionStage} of 3 — ${['fading, barely holding the water', 'a drifter, holding its depth', 'evolved, fins grown from sustained volume', 'apex glow, tentacled and impossible to miss'][c.evolutionStage]}.`);
-  if (c.dying) bits.push(`⚠ It is sinking. If the volume does not come back, the trench takes it — another fossil for the collection.`);
-  if (c.pool) bits.push(`On-chain, its top pool (${c.pool.name}) holds ${fmt$(c.pool.liquidityUsd)} of liquidity.`);
+    bits.push(last > first * 1.25 ? `Its volume woke up through the week, from ${first}x to ${last}x of its own baseline. The glow you see is earned.` : last < first * 0.7 ? `Its volume thinned out, from ${first}x down to ${last}x of baseline. The light is going out of this one.` : `Its volume held steady around ${last}x of baseline all week. A quiet, patient swimmer.`);
+  } else if (c.volumeRatio) bits.push(`Volume is running at ${c.volumeRatio}x its own 7 day baseline.`);
+  bits.push(`Evolution stage ${c.evolutionStage} of 3: ${['fading, barely holding the water', 'a drifter, holding its depth', 'evolved, fins grown from sustained volume', 'apex glow, tentacled and impossible to miss'][c.evolutionStage]}.`);
+  if (c.dying) bits.push(`⚠ It is sinking. If the volume does not come back, the trench takes it, another fossil for the collection.`);
+  if (c.pool) bits.push(`On chain, its top pool (${c.pool.name}) holds ${fmt$(c.pool.liquidityUsd)} of liquidity.`);
   return bits.join(' ');
 }
 function renderJournal(){
@@ -699,7 +699,7 @@ function applyDay(idx){
     rec.glow = st.anomalyScore / 100;
   }
   if (idx === historyDays.length - 1) say(`“Back to today. The ocean is exactly as the live CoinGecko data left it.”`);
-  else say(`“The Fossil Time Machine is showing <b>${day.date}</b> — ${day.kind === 'backfill' ? 'reconstructed from each creature’s real 7-day CoinGecko series, not a saved snapshot' : 'a real snapshot saved by the observatory'}. Glow and scores are replayed for that day; the creatures' shapes keep today's evolution.”`);
+  else say(`“The Fossil Time Machine is showing <b>${day.date}</b>: ${day.kind === 'backfill' ? 'reconstructed from each creature’s real 7 day CoinGecko series, not a saved snapshot' : 'a real snapshot saved by the observatory'}. Glow and scores are replayed for that day; the creatures' shapes keep today's evolution.”`);
 }
 document.getElementById('tmSlider').addEventListener('input', e => { if (historyDays) applyDay(+e.target.value); });
 
@@ -827,7 +827,7 @@ loadData().then(() => {
   if (QS.has('sonar')) setTimeout(()=> document.getElementById('sonarBtn').click(), 900);
   loadHistory();
   renderer.setAnimationLoop(animate);
-}).catch(e => { document.getElementById('loading').textContent = 'Failed to dive — ' + e.message; });
+}).catch(e => { document.getElementById('loading').textContent = 'Failed to dive: ' + e.message; });
 </script>
 </body>
 </html>
