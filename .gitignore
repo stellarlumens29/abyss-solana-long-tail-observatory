@@ -1,4 +1,6 @@
 .env
 .cache/
 node_modules/
+data/
+.deploy/
 *.log

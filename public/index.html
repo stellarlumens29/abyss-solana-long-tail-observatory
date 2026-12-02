@@ -83,6 +83,39 @@
     color:rgba(170,225,205,.55);text-transform:uppercase;pointer-events:none}
   #fps{position:fixed;left:14px;bottom:calc(46vh + 44px);z-index:8;font-size:11px;color:#9fe8c8;background:rgba(2,16,26,.7);
     padding:4px 9px;border-radius:7px;display:none}
+  /* phase 3: toolbar, time machine, journal, help */
+  #toolbar{position:fixed;right:18px;top:118px;z-index:6;display:flex;flex-direction:column;gap:8px}
+  #toolbar button,#toolbar a{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:999px;
+    padding:9px 16px;font-size:12.5px;font-weight:700;letter-spacing:.08em;cursor:pointer;text-decoration:none;text-align:center;backdrop-filter:blur(8px)}
+  #toolbar button:hover,#toolbar a:hover{border-color:var(--accent);color:#fff}
+  #toolbar .cnt{color:var(--accent)}
+  #timemachine{position:fixed;left:50%;transform:translateX(-50%);bottom:148px;z-index:6;width:min(500px,92vw);
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:11px 18px 13px;backdrop-filter:blur(8px)}
+  #timemachine .tmHead{display:flex;justify-content:space-between;align-items:baseline}
+  #timemachine h3{margin:0;font-size:11px;letter-spacing:.2em;color:var(--accent);text-transform:uppercase}
+  #tmLabel{font-size:12.5px;color:var(--ink)} #tmLabel .kind{color:#02120b;background:var(--accent);border-radius:999px;padding:1px 8px;font-size:10px;font-weight:800;letter-spacing:.06em}
+  #tmLabel .kind.bf{background:#ffb020}
+  #tmSlider{width:100%;accent-color:var(--accent);margin:8px 0 2px}
+  #journal{position:fixed;top:0;left:0;height:100%;width:378px;max-width:94vw;z-index:9;background:linear-gradient(180deg,rgba(3,20,32,.97),rgba(2,10,22,.97));
+    border-right:1px solid var(--line);padding:22px;transform:translateX(-105%);transition:transform .35s cubic-bezier(.2,.9,.25,1);overflow:auto}
+  #journal.open{transform:none}
+  #journal h2{margin:2px 0 4px;font-size:22px;color:#fff} #journal .close{position:absolute;top:14px;right:16px;background:none;border:0;color:var(--dim);font-size:22px;cursor:pointer}
+  #journal .entry{border:1px solid rgba(0,232,135,.14);background:rgba(0,232,135,.05);border-radius:13px;padding:12px 14px;margin:11px 0}
+  #journal .entry b{color:#fff} #journal .entry p{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--ink)}
+  #journal .empty{font-size:13px;color:var(--dim);line-height:1.6}
+  #tagBtn{margin-top:14px;width:100%;background:rgba(0,232,135,.1);border:1px solid var(--line);color:var(--ink);
+    border-radius:11px;padding:11px;font-size:13px;font-weight:700;letter-spacing:.06em;cursor:pointer}
+  #tagBtn.on{background:var(--accent);color:#02150c}
+  #pPool{margin-top:14px;border:1px solid rgba(0,232,135,.14);background:rgba(0,232,135,.05);border-radius:13px;padding:12px 14px;font-size:13px;line-height:1.65}
+  #pPool .gtAttr{margin-top:9px;background:#f4fbf6;border-radius:8px;padding:5px 10px;display:inline-flex;align-items:center;gap:8px;color:#0d1217;font-size:12px;font-weight:600}
+  #help{position:fixed;inset:0;z-index:30;background:rgba(1,8,18,.78);display:none;align-items:center;justify-content:center;padding:18px}
+  #help.open{display:flex}
+  #help .card{width:min(620px,95vw);max-height:88vh;overflow:auto;background:linear-gradient(180deg,rgba(4,30,44,.98),rgba(2,12,24,.98));
+    border:1px solid var(--line);border-radius:20px;padding:26px 30px}
+  #help h2{margin:0 0 2px;color:#fff;font-size:24px} #help .who{color:var(--accent);font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+  #help ol{padding-left:20px;line-height:1.65;font-size:14px} #help li{margin:9px 0} #help b{color:#fff}
+  #help .go{margin-top:14px;background:linear-gradient(180deg,#00f593,#00b96f);color:#02150c;border:0;border-radius:999px;
+    padding:13px 28px;font-size:14px;font-weight:800;letter-spacing:.14em;cursor:pointer;width:100%}
 </style>
 <script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
 </head>
@@ -111,6 +144,41 @@
 
 <div id="depthMeter"><div class="track" id="depthTrack"></div><div class="marker" id="depthMarker" style="top:0%"></div></div>
 <div id="depthReadout"><b id="depthM">0 m</b><i id="depthZone">Sunlight Zone</i></div>
+<div id="toolbar">
+  <button id="helpBtn">? HOW TO USE</button>
+  <button id="journalBtn">EXPEDITION <span class="cnt" id="tagCount">0 tagged</span></button>
+  <a href="/report" target="_blank" rel="noopener">DAILY DEEP-DIVE ↗</a>
+</div>
+
+<div id="timemachine">
+  <div class="tmHead"><h3>⏳ Fossil Time Machine</h3><span id="tmLabel">Loading history…</span></div>
+  <input type="range" id="tmSlider" min="0" max="6" step="1" value="6">
+  <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);letter-spacing:.08em"><span>7 DAYS AGO</span><span>TODAY</span></div>
+</div>
+
+<aside id="journal">
+  <button class="close" id="journalClose">×</button>
+  <div class="sym" style="color:var(--accent);letter-spacing:.2em;font-size:12px">EXPEDITION JOURNAL</div>
+  <h2>Gekko's field notes</h2>
+  <div style="font-size:12.5px;color:var(--dim);line-height:1.55">Tag any creature from its data panel and Gekko writes its story here — price, volume, evolution, and whether it is sinking toward the trench.</div>
+  <div id="journalBody"><div class="empty">No creatures tagged yet. Click a creature, then press “Tag to follow”.</div></div>
+</aside>
+
+<div id="help"><div class="card">
+  <div class="who">Gekko · Observatory Guide</div>
+  <h2>How to use the Abyss</h2>
+  <ol>
+    <li><b>Dive:</b> scroll, drag, or use ↑ / ↓ keys. The <b>depth meter</b> on the left shows your metres and zone — Sunlight at the top, then Twilight, Midnight, Abyssal, and the Trench at the bottom. The deeper a creature lives, the smaller its market cap rank.</li>
+    <li><b>Read a creature:</b> body size = market cap · glow brightness = anomaly score (how hard its volume is pumping vs its own 7-day baseline) · colour = 24h direction (green up, red down) · fins, glow spots and tentacles = evolution stage from sustained volume · a flickering, sinking creature is dying toward the trench.</li>
+    <li><b>Sonar Ping:</b> press the big SONAR PING button. The wave lights up the creatures whose volume just woke up, and <b>Rex</b> lists his top contacts on the left — click one to inspect it.</li>
+    <li><b>Inspect:</b> click any creature (or fossil) for its full data panel — price, changes, volume, anomaly reasons, and its on-chain pool liquidity where GeckoTerminal has one.</li>
+    <li><b>Expedition:</b> in the data panel press <b>“Tag to follow”</b>, then open EXPEDITION (top right). Gekko's journal narrates each tagged creature's story from the real numbers.</li>
+    <li><b>Fossil Time Machine:</b> drag the slider above the sonar button to replay the last 7 days of glow and scores. Days labelled SNAPSHOT are real saved daily snapshots; BACKFILL days are honestly reconstructed from each creature's real 7-day CoinGecko series.</li>
+    <li><b>Daily Deep-Dive:</b> the DAILY DEEP-DIVE button (top right) opens today's shareable poster — brightest creature and newest fossil, generated from live data.</li>
+  </ol>
+  <button class="go" id="helpGo">START DIVING</button>
+</div></div>
+
 <div id="diveHint">Scroll or drag to dive</div>
 <div id="fps"></div>
 <button id="sonarBtn">◉ SONAR PING</button>
@@ -142,6 +210,8 @@
   <div class="score"><div class="n" id="pScore">–</div><div><b>Anomaly score</b><br><span style="color:var(--dim);font-size:12.5px">how hard this creature is lighting up versus its own normal</span></div></div>
   <ul class="reasons" id="pReasons"></ul>
   <div class="evo" id="pVolRatio"></div>
+  <div id="pPool" style="display:none"></div>
+  <button id="tagBtn">☆ Tag to follow — Expedition</button>
   <div class="panelAttr">Price data by <a href="https://www.coingecko.com?utm_source=abyss&utm_medium=referral" target="_blank" rel="noopener">CoinGecko</a> · ABYSS is an independent hackathon project and is not endorsed or sponsored by CoinGecko</div>
 </aside>
 
@@ -533,6 +603,12 @@ function openPanel(c){
   document.getElementById('pScore').textContent = c.anomalyScore;
   document.getElementById('pReasons').innerHTML = c.anomalyReasons.map(r=>`<li>${r}</li>`).join('');
   document.getElementById('pVolRatio').textContent = c.volumeRatio ? `24h volume vs its own 7d baseline: ${c.volumeRatio}x` : 'Baseline history not sampled for this creature yet';
+  const poolEl = document.getElementById('pPool');
+  if (c.pool) {
+    poolEl.style.display = 'block';
+    poolEl.innerHTML = `<b style="color:#fff">Top on-chain pool</b> · ${c.pool.name}${c.pool.dex ? ' on ' + c.pool.dex : ''}<br>Liquidity <b style="color:#fff">${fmt$(c.pool.liquidityUsd)}</b> · 24h pool volume <b style="color:#fff">${fmt$(c.pool.volume24h)}</b><br><span class="gtAttr">On-chain data provided by <img src="/brand/geckoterminal-lockup.svg" alt="GeckoTerminal" height="16"></span>`;
+  } else poolEl.style.display = 'none';
+  renderTagBtn(c);
   const ch = document.getElementById('chart'), g = ch.getContext('2d');
   g.clearRect(0,0,ch.width,ch.height);
   const pts = c.sparkline && c.sparkline.length>2 ? c.sparkline : [c.price*.97, c.price*.99, c.price*1.01, c.price];
@@ -560,6 +636,78 @@ document.getElementById('sonarBtn').onclick = () => {
   document.querySelector('#contacts h3').textContent = "Rex's sonar contacts";
   say(`“Sonar's back, and I hunt what it catches. <b>${hits.length} creatures</b> are lighting up in the dark — loudest is <b>${hits[0]?hits[0].symbol:''}</b> at anomaly ${hits[0]?hits[0].anomalyScore:''}. That's volume waking up before the surface notices. That's alpha.”`, 'rex');
 };
+
+/* ============================== phase 3: expedition, time machine, help ============================== */
+const tagged = new Set(JSON.parse(localStorage.getItem('abyss_tagged') || '[]'));
+function saveTagged(){ localStorage.setItem('abyss_tagged', JSON.stringify([...tagged])); document.getElementById('tagCount').textContent = tagged.size + ' tagged'; }
+function renderTagBtn(c){
+  const b = document.getElementById('tagBtn');
+  const on = tagged.has(c.id);
+  b.classList.toggle('on', on);
+  b.textContent = on ? '★ Tagged — in your Expedition (tap to untag)' : '☆ Tag to follow — Expedition';
+  b.onclick = () => { tagged.has(c.id) ? tagged.delete(c.id) : tagged.add(c.id); saveTagged(); renderTagBtn(c); renderJournal(); };
+}
+saveTagged();
+function storyFor(c){
+  const bits = [];
+  bits.push(`Price is ${fmtP(c.price)} — ${pct(c.change24)} in the last 24h and ${pct(c.change7)} across the week, so the week ${c.change7 >= 0 ? 'has been kind to it' : 'has not been kind to it'}.`);
+  if (c.volDays && c.volDays.length > 2) {
+    const first = c.volDays[0].ratio, last = c.volDays[c.volDays.length - 1].ratio;
+    bits.push(last > first * 1.25 ? `Its volume woke up through the week — from ${first}x to ${last}x of its own baseline. The glow you see is earned.` : last < first * 0.7 ? `Its volume thinned out — from ${first}x down to ${last}x of baseline. The light is going out of this one.` : `Its volume held steady around ${last}x of baseline all week. A quiet, patient swimmer.`);
+  } else if (c.volumeRatio) bits.push(`Volume is running at ${c.volumeRatio}x its own 7-day baseline.`);
+  bits.push(`Evolution stage ${c.evolutionStage} of 3 — ${['fading, barely holding the water', 'a drifter, holding its depth', 'evolved, fins grown from sustained volume', 'apex glow, tentacled and impossible to miss'][c.evolutionStage]}.`);
+  if (c.dying) bits.push(`⚠ It is sinking. If the volume does not come back, the trench takes it — another fossil for the collection.`);
+  if (c.pool) bits.push(`On-chain, its top pool (${c.pool.name}) holds ${fmt$(c.pool.liquidityUsd)} of liquidity.`);
+  return bits.join(' ');
+}
+function renderJournal(){
+  const body = document.getElementById('journalBody');
+  const list = [...tagged].map(id => rawCreatures.find(c => c.id === id) || rawTrench.find(c => c.id === id)).filter(Boolean);
+  if (!list.length) { body.innerHTML = '<div class="empty">No creatures tagged yet. Click a creature, then press “Tag to follow”.</div>'; return; }
+  body.innerHTML = list.map(c => `<div class="entry"><b>${c.symbol}</b> · ${c.name} ${c.fossil ? '· ☠ fossil in the trench' : ''}<p>“${storyFor(c)}”</p></div>`).join('');
+}
+document.getElementById('journalBtn').onclick = () => { renderJournal(); document.getElementById('journal').classList.add('open'); };
+document.getElementById('journalClose').onclick = () => document.getElementById('journal').classList.remove('open');
+
+/* Fossil Time Machine — replays per-day state from /api/history (real snapshots + honest backfill) */
+let historyDays = null; const liveState = new Map();
+async function loadHistory(){
+  try {
+    const h = await (await fetch('/api/history')).json();
+    historyDays = h.days;
+    const slider = document.getElementById('tmSlider');
+    slider.max = historyDays.length - 1; slider.value = historyDays.length - 1;
+    for (const c of [...rawCreatures, ...rawTrench]) liveState.set(c.id, { anomalyScore: c.anomalyScore, volumeRatio: c.volumeRatio, evolutionStage: c.evolutionStage, dying: c.dying, price: c.price });
+    setTmLabel(historyDays.length - 1);
+  } catch { document.getElementById('tmLabel').textContent = 'History unavailable'; }
+}
+function setTmLabel(idx){
+  const d = historyDays[idx]; if (!d) return;
+  const today = idx === historyDays.length - 1;
+  document.getElementById('tmLabel').innerHTML = `${today ? 'Today' : d.date} · <span class="kind ${d.kind === 'backfill' ? 'bf' : ''}">${d.kind === 'backfill' ? 'BACKFILL' : 'SNAPSHOT'}</span>`;
+}
+function applyDay(idx){
+  if (!historyDays || !historyDays[idx]) return;
+  const day = historyDays[idx]; setTmLabel(idx);
+  const byId = new Map([...(day.creatures || []), ...(day.trench || [])].map(c => [c.id, c]));
+  for (const rec of creatures3d) {
+    const live = liveState.get(rec.data.id); if (!live) continue;
+    const s = byId.get(rec.data.id);
+    const st = s || live;
+    rec.data.anomalyScore = st.anomalyScore; rec.data.volumeRatio = st.volumeRatio;
+    rec.data.evolutionStage = st.evolutionStage; rec.data.dying = st.dying; rec.data.price = st.price;
+    rec.glow = st.anomalyScore / 100;
+  }
+  if (idx === historyDays.length - 1) say(`“Back to today. The ocean is exactly as the live CoinGecko data left it.”`);
+  else say(`“The Fossil Time Machine is showing <b>${day.date}</b> — ${day.kind === 'backfill' ? 'reconstructed from each creature’s real 7-day CoinGecko series, not a saved snapshot' : 'a real snapshot saved by the observatory'}. Glow and scores are replayed for that day; the creatures' shapes keep today's evolution.”`);
+}
+document.getElementById('tmSlider').addEventListener('input', e => { if (historyDays) applyDay(+e.target.value); });
+
+/* help overlay */
+const helpEl = document.getElementById('help');
+document.getElementById('helpBtn').onclick = () => helpEl.classList.add('open');
+document.getElementById('helpGo').onclick = () => { helpEl.classList.remove('open'); localStorage.setItem('abyss_seen_help', '1'); };
+if (!localStorage.getItem('abyss_seen_help')) helpEl.classList.add('open');
 
 /* ============================== animation ============================== */
 const bgTop = new THREE.Color('#0d4a6e'), bgBot = new THREE.Color('#01040a');
@@ -677,6 +825,7 @@ loadData().then(() => {
     scene.add(proxy); pickables.push(proxy);
   });
   if (QS.has('sonar')) setTimeout(()=> document.getElementById('sonarBtn').click(), 900);
+  loadHistory();
   renderer.setAnimationLoop(animate);
 }).catch(e => { document.getElementById('loading').textContent = 'Failed to dive — ' + e.message; });
 </script>
