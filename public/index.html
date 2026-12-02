@@ -157,8 +157,9 @@ async function load(){
   const minLog = Math.log10(Math.min(...data.creatures.map(c=>c.mcap)));
   creatures = data.creatures.map((c,i)=>{
     const depth = 1 - (Math.log10(c.mcap)-minLog)/Math.max(maxLog-minLog,.001); // 0 top .. 1 deep
+    const h1 = Math.abs(Math.sin(i*127.1)*43758.5453)%1, h2 = Math.abs(Math.sin(i*311.7)*12543.123)%1;
     return { ...c,
-      bx: .06 + ((i*0.618)%0.88), by: .13 + depth*.72,
+      bx: .05 + ((i*0.618 + h1*.09)%0.9), by: .13 + depth*.72 + (h2-.5)*.045,
       r: 7 + 15*Math.sqrt(c.mcap/Math.max(...data.creatures.map(x=>x.mcap))),
       phase: Math.random()*Math.PI*2,
       speed: .25 + Math.min(Math.abs(c.change24||0),40)/40*1.5,
@@ -171,7 +172,7 @@ async function load(){
   document.getElementById('stFossil').textContent = trench.length;
   document.getElementById('loading').style.display = 'none';
   say(`“${data.note}. The brightest creature down here right now is <b>${bright?bright.symbol:''}</b> — anomaly ${bright?bright.anomalyScore:''}. Ping the sonar and I'll call out who's waking up.”`);
-  draw();
+  draw(performance.now());
 }
 function say(html, who = 'gekko'){
   const np = document.getElementById('nameplate');
@@ -223,6 +224,7 @@ function drawCreature(c, t){
   }
 }
 function draw(t){
+  if (!Number.isFinite(t)) t = performance.now();
   const grad = ctx.createLinearGradient(0,0,0,H);
   let prev = 0;
   for (const z of ZONES){ grad.addColorStop(Math.min(prev,1), z.col); prev = z.to; }
