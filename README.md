@@ -3,8 +3,8 @@
 An entry for the CoinGecko API × Superteam **“Long Tail: Analytics, Data & Media”**
 hackathon (1–15 December 2026).
 
-**▶ Live app: <https://abyss-observatory.internal-stygimoloch.workers.dev>**
-(temporary Cloudflare deployment — see *Deployment* below)
+**▶ Live app: <https://abyss-observatory.corner-grin.workers.dev>**
+(temporary Cloudflare deployment — see *Deployment* below; each redeploy mints a fresh workers.dev URL, so update this link after any redeploy)
 **Demo video:** in the submission package (`abyss-demo-video.mp4`, ~1 minute).
 **User guide (Bahasa Indonesia):** `cara-pakai-abyss.md` in the submission package,
 plus an in-app **? HOW TO USE** panel narrated by Gekko.
@@ -91,6 +91,15 @@ no flat shapes anywhere:
 - **Gekko's help** — a first-visit guided intro (**? HOW TO USE**) explains
   diving, the depth meter and zones, how to read a creature, sonar, tagging,
   the time machine, and the report — in plain steps.
+- **Death Watch** — one sharp public question: which creature dies next?
+  `GET /api/deathwatch` ranks the top 10 creatures by a death risk score
+  (0–100) computed from live numbers only: volume collapse vs the token's
+  own 7-day baseline, consecutive fading days, weekly price fall, and thin
+  pool liquidity. Every row carries a plain-language reason built from its
+  real numbers, and rows without a sampled 7-day history are labelled an
+  early warning, never a verdict. No login, no wallet, no account — any
+  visitor can open it from the toolbar. Clicking a row opens that creature's
+  data panel, which also shows its Death Watch risk.
 - **Deployment** — see below. The public URL runs a Cloudflare Worker
   edition (`worker/worker.js`) with identical UI and logic; enrichment is
   lighter there (top candidates only) because of free-tier per-request
@@ -156,6 +165,7 @@ node server.js          # zero dependencies, Node >= 18
 
 Health check: `GET /api/health` → `{ ok, keyInstalled }` (never the key).
 Ocean data: `GET /api/ocean`. History: `GET /api/history`.
+Death Watch: `GET /api/deathwatch` (top 10 closest to death, with reasons).
 Daily poster: `GET /report` (HTML) and `GET /report.svg` (image).
 
 ## Deployment
