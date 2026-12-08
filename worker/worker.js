@@ -1,28 +1,23 @@
 // ABYSS — Cloudflare Worker edition (deployed build).
-// Same data logic as server.js, stateless: edge Cache API instead of disk cache,
-// history = honest backfill from real 7d series (no disk snapshots on this host).
-// The API key placeholder below is replaced at deploy-build time from .env by
-// scripts/build-deploy.mjs; the generated file lives in .deploy/ and is never committed.
+// Same data logic as server.js, stateless: in-memory ocean cache only.
+// NOTE: this temporary account allows 10 subrequests per Worker invocation
+// (measured live: the 11th fetch throws "Too many subrequests"), and Cache
+// API operations count toward that budget too, so cg() does plain fetches
+// with no edge caching and getOcean stays under 10 fetches per build:
+// 1 markets + 2 pool lookups + 6 volume histories = 9.
 const API_KEY = "__CG_KEY__";
 const BASE = "https://pro-api.coingecko.com/api/v3";
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function median(xs) { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)] || 0; }
 
-async function cg(pathname, ttlSec, ctx) {
-  const cache = caches.default;
-  const key = new Request("https://abyss-cache" + pathname);
-  const hit = await cache.match(key);
-  if (hit) return hit.json();
+async function cg(pathname) {
   let res = await fetch(`${BASE}${pathname}`, { headers: { "x-cg-pro-api-key": API_KEY, accept: "application/json" } });
   if (res.status === 429 || res.status >= 500) {
     await new Promise((r) => setTimeout(r, 1500));
     res = await fetch(`${BASE}${pathname}`, { headers: { "x-cg-pro-api-key": API_KEY, accept: "application/json" } });
   }
   if (!res.ok) throw new Error(`CoinGecko ${res.status}`);
-  const data = await res.json();
-  const put = cache.put(key, new Response(JSON.stringify(data), { headers: { "content-type": "application/json", "cache-control": `max-age=${ttlSec}` } }));
-  if (ctx) ctx.waitUntil(put); else await put;
-  return data;
+  return res.json();
 }
 
 function volumeStory(chart) {
@@ -164,31 +159,31 @@ function deathWatch(ocean) {
 let oceanMem = { at: 0, data: null };
 async function getOcean(ctx) {
   if (oceanMem.data && Date.now() - oceanMem.at < 10 * 60 * 1000) return oceanMem.data;
-  const markets = await cg("/coins/markets?vs_currency=usd&category=solana-ecosystem&order=market_cap_desc&per_page=250&page=1&sparkline=true&price_change_percentage=24h,7d", 600, ctx);
+  const markets = await cg("/coins/markets?vs_currency=usd&category=solana-ecosystem&order=market_cap_desc&per_page=250&page=1&sparkline=true&price_change_percentage=24h,7d");
   const byRatio = [...markets].filter((r) => r.market_cap > 0).slice(8, 140).sort((a, b) => (b.total_volume / b.market_cap) - (a.total_volume / a.market_cap));
-  // Sequential on purpose: parallel bursts get rate-limited upstream; the edge
-  // cache makes every later isolate reuse what earlier calls already fetched.
   // Stories cover both ends: the hottest creatures (for sonar) and the
   // quietest ones still alive (for Death Watch, which ranks volume collapse).
-  const quiet = byRatio.filter((r) => (r.total_volume || 0) >= 5000).slice(-6);
+  // Kept small on purpose: 1 markets + 2 pool lookups + 6 histories = 9
+  // subrequests, inside this account's 10 per invocation budget.
+  const quiet = byRatio.filter((r) => (r.total_volume || 0) >= 5000).slice(-3);
   const seen = new Set();
-  const storyTargets = [...byRatio.slice(0, 6), ...quiet].filter((r) => !seen.has(r.id) && seen.add(r.id));
-  const poolTargets = byRatio.slice(0, 4);
+  const storyTargets = [...byRatio.slice(0, 3), ...quiet].filter((r) => !seen.has(r.id) && seen.add(r.id));
+  const poolTargets = byRatio.slice(0, 1);
   const stories = new Map(), pools = new Map();
   for (const r of poolTargets) {
     try {
-      const detail = await cg(`/coins/${r.id}?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false`, 604800, ctx);
+      const detail = await cg(`/coins/${r.id}?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false`);
       const addr = detail?.platforms?.solana || "";
       if (!addr) continue;
-      const pl = await cg(`/onchain/networks/solana/tokens/${addr}/pools?page=1`, 43200, ctx);
+      const pl = await cg(`/onchain/networks/solana/tokens/${addr}/pools?page=1`);
       const top = (pl?.data || []).sort((a, b) => (parseFloat(b.attributes.reserve_in_usd) || 0) - (parseFloat(a.attributes.reserve_in_usd) || 0))[0];
       if (top) pools.set(r.id, { name: top.attributes.name, liquidityUsd: Math.round(parseFloat(top.attributes.reserve_in_usd) || 0), volume24h: Math.round(parseFloat(top.attributes.volume_usd?.h24) || 0), dex: top.relationships?.dex?.data?.id || "" });
     } catch { /* skip */ }
-    await new Promise((r) => setTimeout(r, 250)); // spacing: the shared edge IP gets throttled on bursts
+    await new Promise((r) => setTimeout(r, 120));
   }
   for (const r of storyTargets) {
-    try { const s = volumeStory(await cg(`/coins/${r.id}/market_chart?vs_currency=usd&days=7`, 43200, ctx)); if (s) stories.set(r.id, s); } catch { /* skip */ }
-    await new Promise((r) => setTimeout(r, 250)); // spacing: the shared edge IP gets throttled on bursts
+    try { const s = volumeStory(await cg(`/coins/${r.id}/market_chart?vs_currency=usd&days=7`)); if (s) stories.set(r.id, s); } catch { /* skip */ }
+    await new Promise((r) => setTimeout(r, 120));
   }
   const data = { source: "live", note: `CoinGecko Pro API, Solana ecosystem, ${stories.size} creatures enriched with 7d volume history, ${pools.size} with GeckoTerminal pool data (deployed edition)`, fetchedAt: new Date().toISOString(), ...buildOcean(markets, stories, pools) };
   oceanMem = { at: Date.now(), data };
