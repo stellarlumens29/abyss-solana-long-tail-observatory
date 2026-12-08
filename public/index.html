@@ -101,6 +101,23 @@
   #journal.open{transform:none}
   #journal h2{margin:2px 0 4px;font-size:22px;color:#fff} #journal .close{position:absolute;top:14px;right:16px;background:none;border:0;color:var(--dim);font-size:22px;cursor:pointer}
   #journal .entry{border:1px solid rgba(0,232,135,.14);background:rgba(0,232,135,.05);border-radius:13px;padding:12px 14px;margin:11px 0}
+  /* death watch */
+  #deathwatch{position:fixed;top:0;left:0;height:100%;width:400px;max-width:94vw;z-index:9;background:linear-gradient(180deg,rgba(3,20,32,.97),rgba(2,10,22,.97));
+    border-right:1px solid var(--line);padding:22px;transform:translateX(-105%);transition:transform .35s cubic-bezier(.2,.9,.25,1);overflow:auto}
+  #deathwatch.open{transform:none}
+  #deathwatch h2{margin:2px 0 4px;font-size:22px;color:#fff} #deathwatch .close{position:absolute;top:14px;right:16px;background:none;border:0;color:var(--dim);font-size:22px;cursor:pointer}
+  #deathwatch .dwRow{border:1px solid rgba(255,93,122,.22);background:rgba(255,93,122,.05);border-radius:13px;padding:12px 14px;margin:11px 0;cursor:pointer}
+  #deathwatch .dwRow:hover{border-color:rgba(255,93,122,.55);background:rgba(255,93,122,.1)}
+  #deathwatch .dwRow .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  #deathwatch .dwRow b{color:#fff;font-size:15px}
+  #deathwatch .dwScore{font-size:22px;font-weight:800;color:#ff8299}
+  #deathwatch .dwWord{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#ff8299}
+  #deathwatch .dwBar{height:6px;border-radius:99px;background:rgba(255,255,255,.09);margin:9px 0 8px;overflow:hidden}
+  #deathwatch .dwBar i{display:block;height:100%;background:linear-gradient(90deg,#ff5d7a,#ffb020)}
+  #deathwatch .dwWhy{font-size:12.5px;line-height:1.55;color:var(--ink)}
+  #deathwatch .dwTag{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-top:7px}
+  #deathwatch .dwFoot{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--dim);line-height:1.6}
+  #deathwatch .empty{font-size:13px;color:var(--dim);line-height:1.6}
   #journal .entry b{color:#fff} #journal .entry p{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--ink)}
   #journal .empty{font-size:13px;color:var(--dim);line-height:1.6}
   #tagBtn{margin-top:14px;width:100%;background:rgba(0,232,135,.1);border:1px solid var(--line);color:var(--ink);
@@ -147,6 +164,7 @@
 <div id="toolbar">
   <button id="helpBtn">? HOW TO USE</button>
   <button id="journalBtn">EXPEDITION <span class="cnt" id="tagCount">0 tagged</span></button>
+  <button id="deathBtn">☠ DEATH WATCH</button>
   <a href="/report" target="_blank" rel="noopener">DAILY DEEP DIVE ↗</a>
 </div>
 
@@ -164,6 +182,15 @@
   <div id="journalBody"><div class="empty">No creatures tagged yet. Click a creature, then press “Tag to follow”.</div></div>
 </aside>
 
+<aside id="deathwatch">
+  <button class="close" id="deathClose">×</button>
+  <div class="sym" style="color:#ff8299;letter-spacing:.2em;font-size:12px">DEATH WATCH</div>
+  <h2>Which creature dies next</h2>
+  <div style="font-size:12.5px;color:var(--dim);line-height:1.55">One sharp question, answered from live numbers only. A creature dies when its trading volume dries up against its own normal week and it sinks to the trench as a fossil. Tap any row to inspect that creature.</div>
+  <div id="dwBody"><div class="empty">Checking the water…</div></div>
+  <div class="dwFoot" id="dwFoot"></div>
+</aside>
+
 <div id="help"><div class="card">
   <div class="who">Gekko · Observatory Guide</div>
   <h2>How to use the Abyss</h2>
@@ -174,6 +201,7 @@
     <li><b>Inspect:</b> click any creature (or fossil) for its full data panel: price, changes, volume, anomaly reasons, and its on chain pool liquidity where GeckoTerminal has one.</li>
     <li><b>Expedition:</b> in the data panel press <b>“Tag to follow”</b>, then open EXPEDITION (top right). Gekko's journal narrates each tagged creature's story from the real numbers.</li>
     <li><b>Fossil Time Machine:</b> drag the slider above the sonar button to replay the last 7 days of glow and scores. Days labelled SNAPSHOT are real saved daily snapshots; BACKFILL days are honestly reconstructed from each creature's real 7 day CoinGecko series.</li>
+    <li><b>Death Watch:</b> the DEATH WATCH button (top right) answers one sharp question, which creature dies next, ranked from live volume collapse, with a plain reason for each.</li>
     <li><b>Daily Deep Dive:</b> the DAILY DEEP DIVE button (top right) opens today's shareable poster: brightest creature and newest fossil, generated from live data.</li>
   </ol>
   <button class="go" id="helpGo">START DIVING</button>
@@ -210,6 +238,7 @@
   <div class="score"><div class="n" id="pScore">n/a</div><div><b>Anomaly score</b><br><span style="color:var(--dim);font-size:12.5px">how hard this creature is lighting up versus its own normal</span></div></div>
   <ul class="reasons" id="pReasons"></ul>
   <div class="evo" id="pVolRatio"></div>
+  <div class="evo" id="pDeath" style="color:#ff8299"></div>
   <div id="pPool" style="display:none"></div>
   <button id="tagBtn">☆ Tag to follow · Expedition</button>
   <div class="panelAttr">Price data by <a href="https://www.coingecko.com?utm_source=abyss&utm_medium=referral" target="_blank" rel="noopener">CoinGecko</a> · ABYSS is an independent hackathon project and is not endorsed or sponsored by CoinGecko</div>
@@ -603,6 +632,8 @@ function openPanel(c){
   document.getElementById('pScore').textContent = c.anomalyScore;
   document.getElementById('pReasons').innerHTML = c.anomalyReasons.map(r=>`<li>${r}</li>`).join('');
   document.getElementById('pVolRatio').textContent = c.volumeRatio ? `24h volume vs its own 7d baseline: ${c.volumeRatio}x` : 'Baseline history not sampled for this creature yet';
+  const dw = deathMap.get(c.id);
+  document.getElementById('pDeath').textContent = dw ? `Death Watch risk ${dw.deathScore} of 100, ${dw.deathWord}: ${dw.reason}` : '';
   const poolEl = document.getElementById('pPool');
   if (c.pool) {
     poolEl.style.display = 'block';
@@ -668,6 +699,33 @@ function renderJournal(){
 }
 document.getElementById('journalBtn').onclick = () => { renderJournal(); document.getElementById('journal').classList.add('open'); };
 document.getElementById('journalClose').onclick = () => document.getElementById('journal').classList.remove('open');
+
+/* ============================== death watch ============================== */
+let deathMap = new Map();
+async function loadDeathWatch(){
+  try {
+    const d = await (await fetch('/api/deathwatch')).json();
+    deathMap = new Map(d.top.map(r => [r.id, r]));
+    const body = document.getElementById('dwBody');
+    if (!d.top.length) { body.innerHTML = '<div class="empty">No creature shows a real warning sign right now.</div>'; }
+    else body.innerHTML = d.top.map((r, i) => `
+      <div class="dwRow" data-id="${r.id}">
+        <div class="top"><b>${i + 1}. ${r.symbol}</b><span><span class="dwScore">${r.deathScore}</span> <span class="dwWord">${r.deathWord}</span></span></div>
+        <div class="dwBar"><i style="width:${r.deathScore}%"></i></div>
+        <div class="dwWhy">${r.reason}</div>
+        <div class="dwTag">${r.signal === 'full' ? 'Full 7 day history' : 'Early warning · snapshot only'} · ${r.name}</div>
+      </div>`).join('');
+    document.getElementById('dwFoot').innerHTML =
+      `${d.count} creatures watched · ${d.fossilsAlready} already fossils in the trench · ${d.coverage.full} with full 7 day history<br>` +
+      `Checked ${new Date(d.fetchedAt).toLocaleTimeString()} · ${d.source === 'live' ? 'Live data' : 'SAMPLE DATA'} · Price data by CoinGecko`;
+    document.querySelectorAll('#dwBody .dwRow').forEach(el => el.onclick = () => {
+      const c = rawCreatures.find(x => x.id === el.dataset.id) || rawTrench.find(x => x.id === el.dataset.id);
+      if (c) { document.getElementById('deathwatch').classList.remove('open'); openPanel(c); }
+    });
+  } catch { document.getElementById('dwBody').innerHTML = '<div class="empty">Death Watch could not load right now. Try again in a moment.</div>'; }
+}
+document.getElementById('deathBtn').onclick = () => { loadDeathWatch(); document.getElementById('deathwatch').classList.add('open'); };
+document.getElementById('deathClose').onclick = () => document.getElementById('deathwatch').classList.remove('open');
 
 /* Fossil Time Machine — replays per-day state from /api/history (real snapshots + honest backfill) */
 let historyDays = null; const liveState = new Map();
@@ -826,6 +884,7 @@ loadData().then(() => {
   });
   if (QS.has('sonar')) setTimeout(()=> document.getElementById('sonarBtn').click(), 900);
   loadHistory();
+  loadDeathWatch();
   renderer.setAnimationLoop(animate);
 }).catch(e => { document.getElementById('loading').textContent = 'Failed to dive: ' + e.message; });
 </script>

@@ -86,6 +86,81 @@ function buildOcean(markets, stories, pools) {
   return { creatures, trench: trench.slice(0, 24) };
 }
 
+// --- Death Watch: which creature is closest to dying? ---
+// Score 0 to 100 from live numbers only. A creature "dies" when its volume
+// collapses vs its own baseline and it sinks to the Trench as a fossil.
+// Every ranked creature carries a plain language reason built from its real numbers.
+function deathWord(score) {
+  return score >= 80 ? "critical" : score >= 60 ? "high" : score >= 40 ? "watch" : "low";
+}
+function deathWatch(ocean) {
+  const creatures = ocean.creatures || [];
+  const ratios = creatures.map((c) => (c.volume || 0) / Math.max(c.mcap, 1)).filter((r) => r > 0);
+  const medRatio = median(ratios) || 0.01;
+  const rows = creatures.map((c) => {
+    let score = 0;
+    let daysFading = null;
+    let signal = "partial";
+    const bits = [];
+    const ch7 = c.change7 ?? null;
+    const ch24 = c.change24 ?? null;
+    const liq = c.pool?.liquidityUsd ?? null;
+    if (c.volDays && c.volDays.length >= 4) {
+      // full signal: own 7 day volume history was sampled for this creature
+      signal = "full";
+      const ratio = c.volumeRatio ?? 1;
+      // volume collapse vs own baseline: ratio 1 -> 5, 0.5 -> 25, 0.25 -> 40, 0.1 -> 60, 0.05 -> 75, 0.02 -> 95
+      score += ratio >= 1 ? 5 : clamp(Math.round(10 + 15 * Math.log2(1 / Math.max(ratio, 0.02))), 0, 95);
+      let n = 0;
+      for (let i = c.volDays.length - 1; i >= 0; i--) {
+        if (c.volDays[i].ratio < 0.6) n++; else break;
+      }
+      daysFading = n;
+      score += Math.min(n, 4) * 5;
+      if (ratio >= 1) bits.push(`Volume is running at ${ratio.toFixed(1)}x its own 7 day average, so the light is still on`);
+      else bits.push(ratio < 0.01 ? `Volume is now less than 0.01x its own 7 day average` : `Volume is now only ${ratio.toFixed(2)}x its own 7 day average`);
+      if (daysFading >= 2) bits.push(`It has faded for ${daysFading} days in a row`);
+      if (ch7 != null && ch7 <= -10) bits.push(`Price fell ${Math.abs(ch7).toFixed(0)}% this week`);
+      else if (ch24 != null && ch24 <= -8) bits.push(`Price fell ${Math.abs(ch24).toFixed(0)}% in the last 24 hours`);
+      if (liq != null && liq < 10000) bits.push(`Its top pool holds only ${fmtUSD(liq)} of liquidity`);
+      if (c.dying) bits.push(`It is already flickering toward the trench`);
+    } else {
+      // partial signal: no 7 day history sampled, judge from today's snapshot only
+      const rel = ((c.volume || 0) / Math.max(c.mcap, 1)) / medRatio;
+      score += rel < 0.25 ? 40 : rel < 0.5 ? 25 : rel < 1 ? 10 : 5;
+      bits.push(rel < 0.1 ? `Volume today is less than 0.1x the long tail median for its size` : `Volume today is only ${rel.toFixed(1)}x the long tail median for its size`);
+      if (ch7 != null && ch7 <= -10) bits.push(`Price fell ${Math.abs(ch7).toFixed(0)}% this week`);
+      bits.push(`No 7 day history was sampled for this one yet, so treat this as an early warning, not a verdict`);
+    }
+    if (ch7 != null) {
+      if (ch7 <= -30) score += 10; else if (ch7 <= -20) score += 7; else if (ch7 <= -10) score += 4;
+    }
+    if (ch24 != null) {
+      if (ch24 <= -15) score += 5; else if (ch24 <= -8) score += 3;
+    }
+    if (liq != null) { if (liq < 1000) score += 8; else if (liq < 10000) score += 5; }
+    if (c.dying) score += 5;
+    score = clamp(score, 0, 100);
+    return {
+      id: c.id, symbol: c.symbol, name: c.name, price: c.price, rank: c.rank,
+      volume: c.volume, mcap: c.mcap, change24: ch24, change7: ch7,
+      volumeRatio: c.volumeRatio ?? null, daysFading, poolLiquidityUsd: liq,
+      signal, deathScore: score, deathWord: deathWord(score), reason: bits.join(". ") + ".",
+    };
+  });
+  rows.sort((a, b) => b.deathScore - a.deathScore);
+  const full = rows.filter((r) => r.signal === "full").length;
+  return {
+    source: ocean.source, fetchedAt: ocean.fetchedAt || new Date().toISOString(),
+    count: creatures.length, fossilsAlready: (ocean.trench || []).length,
+    coverage: { full, partial: rows.length - full },
+    top: rows.slice(0, 10),
+    note: ocean.source === "live"
+      ? `Death risk from live CoinGecko data. ${full} of ${rows.length} creatures have a full 7 day volume history; the rest are an early warning from today's snapshot only.`
+      : "SAMPLE DATA, live API unreachable when this was generated",
+  };
+}
+
 let oceanMem = { at: 0, data: null };
 async function getOcean(ctx) {
   if (oceanMem.data && Date.now() - oceanMem.at < 10 * 60 * 1000) return oceanMem.data;
@@ -192,6 +267,7 @@ export default {
     const url = new URL(request.url);
     try {
       if (url.pathname === "/api/ocean") return Response.json(await getOcean(ctx));
+      if (url.pathname === "/api/deathwatch") return Response.json(deathWatch(await getOcean(ctx)));
       if (url.pathname === "/api/history") return Response.json(await getHistory(ctx));
       if (url.pathname === "/api/health") return Response.json({ ok: true, keyInstalled: API_KEY.length > 10 && !API_KEY.includes("__") });
       if (url.pathname === "/report") return new Response(reportHTML(await getOcean(ctx)), { headers: { "content-type": "text/html" } });
