@@ -168,7 +168,12 @@ async function getOcean(ctx) {
   const byRatio = [...markets].filter((r) => r.market_cap > 0).slice(8, 140).sort((a, b) => (b.total_volume / b.market_cap) - (a.total_volume / a.market_cap));
   // Sequential on purpose: parallel bursts get rate-limited upstream; the edge
   // cache makes every later isolate reuse what earlier calls already fetched.
-  const storyTargets = byRatio.slice(0, 8), poolTargets = byRatio.slice(0, 4);
+  // Stories cover both ends: the hottest creatures (for sonar) and the
+  // quietest ones still alive (for Death Watch, which ranks volume collapse).
+  const quiet = byRatio.filter((r) => (r.total_volume || 0) >= 5000).slice(-6);
+  const seen = new Set();
+  const storyTargets = [...byRatio.slice(0, 6), ...quiet].filter((r) => !seen.has(r.id) && seen.add(r.id));
+  const poolTargets = byRatio.slice(0, 4);
   const stories = new Map(), pools = new Map();
   for (const r of poolTargets) {
     try {
@@ -179,9 +184,11 @@ async function getOcean(ctx) {
       const top = (pl?.data || []).sort((a, b) => (parseFloat(b.attributes.reserve_in_usd) || 0) - (parseFloat(a.attributes.reserve_in_usd) || 0))[0];
       if (top) pools.set(r.id, { name: top.attributes.name, liquidityUsd: Math.round(parseFloat(top.attributes.reserve_in_usd) || 0), volume24h: Math.round(parseFloat(top.attributes.volume_usd?.h24) || 0), dex: top.relationships?.dex?.data?.id || "" });
     } catch { /* skip */ }
+    await new Promise((r) => setTimeout(r, 250)); // spacing: the shared edge IP gets throttled on bursts
   }
   for (const r of storyTargets) {
     try { const s = volumeStory(await cg(`/coins/${r.id}/market_chart?vs_currency=usd&days=7`, 43200, ctx)); if (s) stories.set(r.id, s); } catch { /* skip */ }
+    await new Promise((r) => setTimeout(r, 250)); // spacing: the shared edge IP gets throttled on bursts
   }
   const data = { source: "live", note: `CoinGecko Pro API, Solana ecosystem, ${stories.size} creatures enriched with 7d volume history, ${pools.size} with GeckoTerminal pool data (deployed edition)`, fetchedAt: new Date().toISOString(), ...buildOcean(markets, stories, pools) };
   oceanMem = { at: Date.now(), data };

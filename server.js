@@ -236,11 +236,17 @@ async function getOcean() {
       const markets = await cg(
         "/coins/markets?vs_currency=usd&category=solana-ecosystem&order=market_cap_desc&per_page=250&page=1&sparkline=true&price_change_percentage=24h,7d",
         10 * 60 * 1000, "markets.json");
-      // enrich the most promising candidates with their own 7-day volume history
-      const byRatio = [...markets].filter((r) => r.market_cap > 0).slice(8, 140)
-        .sort((a, b) => (b.total_volume / b.market_cap) - (a.total_volume / a.market_cap)).slice(0, 36);
+      // enrich the most promising candidates with their own 7-day volume history:
+      // the hottest by volume ratio (for sonar) and the quietest still alive
+      // ones (for Death Watch, which ranks volume collapse)
+      const ranked = [...markets].filter((r) => r.market_cap > 0).slice(8, 140)
+        .sort((a, b) => (b.total_volume / b.market_cap) - (a.total_volume / a.market_cap));
+      const quiet = ranked.filter((r) => (r.total_volume || 0) >= 5000).slice(-8);
+      const seenIds = new Set();
+      const storyTargets = [...ranked.slice(0, 36), ...quiet].filter((r) => !seenIds.has(r.id) && seenIds.add(r.id));
+      const byRatio = ranked.slice(0, 36);
       const stories = new Map();
-      for (const r of byRatio) {
+      for (const r of storyTargets) {
         try {
           const chart = await cg(`/coins/${r.id}/market_chart?vs_currency=usd&days=7`, 12 * 3600 * 1000, `hist_${r.id}.json`);
           const story = volumeStory(chart);
