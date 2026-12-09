@@ -42,16 +42,16 @@ function deathScore(c) {
 }
 const anomPass = (c) => c.volumeRatio != null ? c.volumeRatio >= 1.5 : c.anomalyScore >= Math.round(50 * Math.log2(1.5) + 50);
 const EXPECT = {
-  "Volume waking up": all.filter(anomPass).length,
-  "About to die": all.filter((c) => !c.fossil && deathScore(c) >= 60).length,
-  "Brightest glow": all.length,
-  "Cheap but alive": all.filter((c) => c.mcap <= 1e8 && c.volume >= 1e4 && !c.dying).length,
-  "Deep trench fossils": all.filter((c) => zoneOf(c) === "The Trench").length,
-  "Biggest risers": all.filter((c) => (c.change24 || 0) >= 0).length,
-  "Falling fast": all.filter((c) => (c.change24 || 0) < 0).length,
-  "Whale volume": all.filter((c) => c.volume >= 1e7).length,
-  "Surface giants": all.filter((c) => zoneOf(c) === "Sunlight Zone").length,
-  "Sinking watch": all.filter((c) => !c.fossil && deathScore(c) >= 40).length,
+  "Dawn Stirring": all.filter(anomPass).length,
+  "The Last Flicker": all.filter((c) => !c.fossil && deathScore(c) >= 60).length,
+  "Lanterns in the Dark": all.length,
+  "Minnows With Muscle": all.filter((c) => c.mcap <= 1e8 && c.volume >= 1e4 && !c.dying).length,
+  "Bones in the Trench": all.filter((c) => zoneOf(c) === "The Trench").length,
+  "Rising Tide": all.filter((c) => (c.change24 || 0) >= 0).length,
+  "The Undertow": all.filter((c) => (c.change24 || 0) < 0).length,
+  "Whale Lane": all.filter((c) => c.volume >= 1e7).length,
+  "Sunlit Giants": all.filter((c) => zoneOf(c) === "Sunlight Zone").length,
+  "The Slow Sink": all.filter((c) => !c.fossil && deathScore(c) >= 40).length,
 };
 console.log("expected preset counts:", JSON.stringify(EXPECT));
 
@@ -108,14 +108,31 @@ for (const name of Object.keys(EXPECT)) {
   }, name);
   await new Promise((r) => setTimeout(r, 250));
   const dom = await page.$eval("#scCount", (el) => el.textContent);
-  const domN = parseInt(dom, 10);
+  const domN = parseInt(dom.match(/\d+/)[0], 10);
   const summary = await page.$eval("#scSummary", (el) => el.textContent);
   const rows = await page.$$eval("#scBody .scRow", (els) => els.length);
   const ok = domN === EXPECT[name];
   console.log(`preset "${name}": dom=${domN} expected=${EXPECT[name]} rows=${rows} ${ok ? "MATCH" : "MISMATCH"} | ${summary.slice(0, 140)}`);
-  if (name === "About to die") await page.screenshot({ path: `${OUT}/abyss-screener-preset-about-to-die.png` });
-  if (name === "Volume waking up") await page.screenshot({ path: `${OUT}/abyss-screener-preset-waking-up.png` });
-  if (name === "Cheap but alive") await page.screenshot({ path: `${OUT}/abyss-screener-preset-cheap-alive.png` });
+  if (name === "The Last Flicker") {
+    await page.screenshot({ path: `${OUT}/abyss-screener-preset-about-to-die.png` });
+    // creative checks: ocean dims the uncaught, Gekko narrates, ranks show
+    await new Promise((r) => setTimeout(r, 3500));
+    const dim = await page.evaluate(() => {
+      const m = new Set(window.__abyssScreener.matchIds);
+      let hit = [], miss = [];
+      for (const rec of window.__abyssScreener.creatures3d) (m.has(rec.data.id) ? hit : miss).push(rec.dim);
+      const avg = (a) => a.reduce((x, y) => x + y, 0) / Math.max(a.length, 1);
+      return { matched: hit.length, matchedDim: +avg(hit).toFixed(2), unmatchedDim: +avg(miss).toFixed(2), labelIds: window.__abyssScreener.labelIds.length };
+    });
+    console.log(`ocean dim: matched=${dim.matched} avgDim=${dim.matchedDim} (want ~1) unmatchedAvgDim=${dim.unmatchedDim} (want <0.5) labelIds=${dim.labelIds} (want <=8)`);
+    const bubble = await page.$eval("#bubble", (el) => el.textContent);
+    console.log("gekko narrates catch:", bubble.includes("3 creatures match"), "| bubble:", bubble.slice(0, 160));
+    const ranks = await page.$$eval("#scBody .scRank", (els) => els.map((e) => e.textContent).join(","));
+    console.log("rank badges on rows:", ranks);
+    await page.screenshot({ path: `${OUT}/abyss-screener-ocean-dimmed.png` });
+  }
+  if (name === "Dawn Stirring") await page.screenshot({ path: `${OUT}/abyss-screener-preset-waking-up.png` });
+  if (name === "Minnows With Muscle") await page.screenshot({ path: `${OUT}/abyss-screener-preset-cheap-alive.png` });
 }
 
 // hash updates after a preset, and copy link target is the full URL

@@ -128,6 +128,7 @@
   #screener h2{margin:2px 0 4px;font-size:22px;color:#fff} #screener .close{position:absolute;top:14px;right:16px;background:none;border:0;color:var(--dim);font-size:22px;cursor:pointer}
   #screener .intro{font-size:12.5px;color:var(--dim);line-height:1.55}
   .scPresets{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 4px}
+  .scLabel{font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;margin-top:12px}
   .scPresets button{background:rgba(0,232,135,.08);border:1px solid rgba(0,232,135,.3);color:var(--ink);border-radius:999px;
     padding:7px 12px;font-size:12px;font-weight:700;letter-spacing:.03em;cursor:pointer}
   .scPresets button:hover{border-color:var(--accent);color:#fff}
@@ -146,6 +147,7 @@
   #scBody .scRow{border:1px solid rgba(0,232,135,.18);background:rgba(0,232,135,.05);border-radius:13px;padding:12px 14px;margin:11px 0;cursor:pointer}
   #scBody .scRow:hover{border-color:rgba(0,232,135,.55);background:rgba(0,232,135,.1)}
   #scBody .scRow .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  #scBody .scRank{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:rgba(0,232,135,.15);border:1px solid rgba(0,232,135,.4);color:var(--accent);font-size:11px;font-weight:800;margin-right:7px;flex:none;vertical-align:2px}
   #scBody .scRow b{color:#fff;font-size:15px}
   #scBody .scNums{font-size:12.5px;color:var(--accent);font-weight:700;white-space:nowrap}
   #scBody .scNums .down{color:var(--bad)}
@@ -248,8 +250,9 @@
 <aside id="screener">
   <button class="close" id="scClose">×</button>
   <div class="sym" style="color:var(--accent);letter-spacing:.2em;font-size:12px">SCREENER</div>
-  <h2>Find creatures your way</h2>
-  <div class="intro">Filter every creature in the ocean by the numbers that matter. One tap presets below, or set your own filters. Every number is live from CoinGecko. Tap any result to inspect that creature.</div>
+  <h2>Cast your net</h2>
+  <div class="intro">Sweep the whole ocean for the creatures you want. One tap casts a ready made net, or set your own filters. Every number is live from CoinGecko, and the ocean itself lights up what your net catches. Tap any catch to inspect it.</div>
+  <div class="scLabel">Ready made nets</div>
   <div class="scPresets" id="scPresets"></div>
   <div class="scFilters">
     <div class="frow"><label>Market cap</label><input id="scMcapMin" type="number" min="0" placeholder="Min $" inputmode="numeric"><input id="scMcapMax" type="number" min="0" placeholder="Max $" inputmode="numeric"></div>
@@ -265,10 +268,10 @@
   <div id="scSummary"></div>
   <div id="scBody"><div class="empty">Set a filter or tap a preset above.</div></div>
   <div class="scActions">
-    <button id="scCopy" class="primary">⧉ COPY LINK TO THIS FILTER</button>
+    <button id="scCopy" class="primary">⧉ COPY LINK TO THIS NET</button>
     <button id="scClear">CLEAR ALL</button>
   </div>
-  <div class="scFoot">Live numbers only · Price data by CoinGecko · Copy link puts your exact filter in the page address, so anyone opening the link sees the same screen.</div>
+  <div class="scFoot">The net only catches live numbers · Price data by CoinGecko · Copy link puts your exact net in the page address, so anyone opening the link sees the same catch.</div>
 </aside>
 
 <div id="help"><div class="card">
@@ -282,7 +285,7 @@
     <li><b>Expedition:</b> in the data panel press <b>“Tag to follow”</b>, then open EXPEDITION (top right). Gekko's journal narrates each tagged creature's story from the real numbers.</li>
     <li><b>Fossil Time Machine:</b> drag the slider above the sonar button to replay the last 7 days of glow and scores. Days labelled SNAPSHOT are real saved daily snapshots; BACKFILL days are honestly reconstructed from each creature's real 7 day CoinGecko series.</li>
     <li><b>Death Watch:</b> the DEATH WATCH button (top right) answers one sharp question, which creature dies next, ranked from live volume collapse, with a plain reason for each.</li>
-    <li><b>Screener:</b> the SCREENER button (top right) filters all 144 creatures by market cap, 24h volume, direction, glow, death risk and zone, with one tap presets like Volume waking up and About to die. COPY LINK TO THIS FILTER puts your exact filter in the page address, so anyone opening the link sees the same screen.</li>
+    <li><b>Screener:</b> the SCREENER button (top right) casts a net through all 144 creatures by market cap, 24h volume, direction, glow, death risk and zone, with one tap ready made nets like Dawn Stirring and The Last Flicker. Whatever your net catches lights up in the ocean itself, and Gekko reads the catch out loud. COPY LINK TO THIS NET puts your exact net in the page address, so anyone opening the link sees the same catch.</li>
     <li><b>Every tool lives in the toolbar</b> (top right): How to use, Screener, Death Watch, Sonar Ping, Time Machine, Expedition and Daily Deep Dive, all one tap away.</li>
     <li><b>Daily Deep Dive:</b> the DAILY DEEP DIVE button (top right) opens today's shareable poster: brightest creature and newest fossil, generated from live data.</li>
   </ol>
@@ -651,7 +654,7 @@ function makeCreature(c, i, maxLog, minLog){
   grp.position.copy(base);
   scene.add(grp);
   const rec = {data:c, grp, bodyMat, bellyMat, halo, label, tail, fins, tentacles, spots,
-    base, r, glow, phase:hash(i*101)*Math.PI*2,
+    base, r, glow, phase:hash(i*101)*Math.PI*2, dim:1,
     rate:.7 + Math.min(Math.abs(c.change24||0),40)/40*2.4, flash:0, sinkPh:hash(i*103)*9};
   creatures3d.push(rec);
   return rec;
@@ -819,16 +822,16 @@ const SC_DEFAULTS = { mcapMin:'', mcapMax:'', volMin:'', volMax:'', dir:'any', a
 let scState = { ...SC_DEFAULTS };
 let scMedRatio = 0.01;
 const SC_PRESETS = [
-  { name:'Volume waking up', set:{ anom:'1.5', sort:'anomaly' } },
-  { name:'About to die', set:{ death:'high', sort:'death' } },
-  { name:'Brightest glow', set:{ sort:'anomaly' } },
-  { name:'Cheap but alive', set:{ mcapMax:'100000000', volMin:'10000', hideDying:true, sort:'volume' } },
-  { name:'Deep trench fossils', set:{ zone:'The Trench', sort:'volume' } },
-  { name:'Biggest risers', set:{ dir:'up', sort:'change' } },
-  { name:'Falling fast', set:{ dir:'down', sort:'change' } },
-  { name:'Whale volume', set:{ volMin:'10000000', sort:'volume' } },
-  { name:'Surface giants', set:{ zone:'Sunlight Zone', sort:'mcap' } },
-  { name:'Sinking watch', set:{ death:'watch', sort:'death' } },
+  { name:'Dawn Stirring', set:{ anom:'1.5', sort:'anomaly' } },
+  { name:'The Last Flicker', set:{ death:'high', sort:'death' } },
+  { name:'Lanterns in the Dark', set:{ sort:'anomaly' } },
+  { name:'Minnows With Muscle', set:{ mcapMax:'100000000', volMin:'10000', hideDying:true, sort:'volume' } },
+  { name:'Bones in the Trench', set:{ zone:'The Trench', sort:'volume' } },
+  { name:'Rising Tide', set:{ dir:'up', sort:'change' } },
+  { name:'The Undertow', set:{ dir:'down', sort:'change' } },
+  { name:'Whale Lane', set:{ volMin:'10000000', sort:'volume' } },
+  { name:'Sunlit Giants', set:{ zone:'Sunlight Zone', sort:'mcap' } },
+  { name:'The Slow Sink', set:{ death:'watch', sort:'death' } },
 ];
 function deathScoreFor(c, medRatio){
   let score = 0;
@@ -913,7 +916,7 @@ function scReason(c){
 }
 function scSummary(list){
   const n = list.length;
-  if (!n) return 'Nothing matches those filters right now. Loosen one filter and the ocean will answer.';
+  if (!n) return 'The net came back empty. Loosen one filter and cast again.';
   const top = list[0];
   const alive = list.filter(c => !c.fossil);
   const rising = alive.filter(c => (c.change24 || 0) >= 0).length;
@@ -989,25 +992,37 @@ function scFromHash(){
 function scMarkPreset(name){
   document.querySelectorAll('#scPresets button').forEach(b => b.classList.toggle('on', b.textContent === name));
 }
-function renderScreener(){
+/* The ocean lights up what the net catches: matched creatures keep their glow,
+   the rest dim, and the top catches show their names in the water. */
+let scMatchIds = new Set(), scLabelIds = new Set();
+function renderScreener(narrate){
   const list = scPool().filter(scFilter).sort(scSort);
-  document.getElementById('scCount').textContent = `${list.length} creature${list.length === 1 ? '' : 's'} match`;
-  document.getElementById('scSummary').textContent = scSummary(list);
+  scMatchIds = new Set(list.map(c => c.id));
+  scLabelIds = new Set(list.slice(0, 8).map(c => c.id));
+  document.getElementById('scCount').textContent = `Today's catch · ${list.length} creature${list.length === 1 ? '' : 's'} netted`;
+  const summary = scSummary(list);
+  document.getElementById('scSummary').textContent = summary;
   const shown = list.slice(0, 40);
-  document.getElementById('scBody').innerHTML = list.length ? shown.map(c => {
+  document.getElementById('scBody').innerHTML = list.length ? shown.map((c, i) => {
     const d = c.fossil ? null : deathScoreFor(c, scMedRatio);
     return `<div class="scRow" data-id="${c.id}">
-      <div class="top"><b>${c.symbol}${c.fossil ? ' · fossil' : ''}</b><span class="scNums">${fmtP(c.price)} · <span class="${(c.change24 || 0) >= 0 ? '' : 'down'}">${pct(c.change24)}</span></span></div>
+      <div class="top"><span><span class="scRank">${i + 1}</span><b>${c.symbol}${c.fossil ? ' · fossil' : ''}</b></span><span class="scNums">${fmtP(c.price)} · <span class="${(c.change24 || 0) >= 0 ? '' : 'down'}">${pct(c.change24)}</span></span></div>
       <div class="scMeta">Mcap ${fmt$(c.mcap)} · Vol ${fmt$(c.volume)} · Anomaly ${c.anomalyScore} · Risk ${d ? d.score + ' ' + d.word : 'n/a'}</div>
       <div class="scWhy">${scReason(c)}</div>
     </div>`;
-  }).join('') + (list.length > 40 ? `<div class="scMore">Showing 40 of ${list.length} matches. Narrow a filter to see the rest.</div>` : '')
-    : '<div class="empty">Nothing matches those filters right now. Loosen one filter and the ocean will answer.</div>';
+  }).join('') + (list.length > 40 ? `<div class="scMore">Showing 40 of ${list.length} in the net. Narrow a filter to see the rest.</div>` : '')
+    : '<div class="empty">The net came back empty. Loosen one filter and cast again.</div>';
   document.querySelectorAll('#scBody .scRow').forEach(el => el.onclick = () => {
     const c = scPool().find(x => x.id === el.dataset.id);
     if (c) { document.getElementById('screener').classList.remove('open'); openPanel(c); }
   });
   scSyncHash();
+  if (narrate) {
+    // Gekko reads the catch out loud in the guide bubble
+    say(`“${summary}”`);
+    // the catch flashes once in the water so the eye finds it
+    for (const rec of creatures3d) if (scMatchIds.has(rec.data.id)) rec.flash = 1;
+  }
 }
 function scInit(){
   const ratios = rawCreatures.map(c => (c.volume || 0) / Math.max(c.mcap, 1)).filter(r => r > 0).sort((a, b) => a - b);
@@ -1015,13 +1030,13 @@ function scInit(){
   document.getElementById('scPresets').innerHTML = SC_PRESETS.map(p => `<button type="button">${p.name}</button>`).join('');
   document.querySelectorAll('#scPresets button').forEach((b, i) => b.onclick = () => {
     scState = { ...SC_DEFAULTS, ...SC_PRESETS[i].set };
-    scWriteControls(); scMarkPreset(SC_PRESETS[i].name); renderScreener();
+    scWriteControls(); scMarkPreset(SC_PRESETS[i].name); renderScreener(true);
   });
   ['scMcapMin', 'scMcapMax', 'scVolMin', 'scVolMax', 'scDir', 'scAnom', 'scDeath', 'scZone', 'scSort', 'scHideDying'].forEach(id => {
-    document.getElementById(id).addEventListener('input', () => { scReadControls(); scMarkPreset(''); renderScreener(); });
-    document.getElementById(id).addEventListener('change', () => { scReadControls(); scMarkPreset(''); renderScreener(); });
+    document.getElementById(id).addEventListener('input', () => { scReadControls(); scMarkPreset(''); renderScreener(true); });
+    document.getElementById(id).addEventListener('change', () => { scReadControls(); scMarkPreset(''); renderScreener(true); });
   });
-  document.getElementById('scClear').onclick = () => { scState = { ...SC_DEFAULTS }; scWriteControls(); scMarkPreset(''); renderScreener(); };
+  document.getElementById('scClear').onclick = () => { scState = { ...SC_DEFAULTS }; scWriteControls(); scMarkPreset(''); renderScreener(true); };
   document.getElementById('scCopy').onclick = async () => {
     scSyncHash();
     const btn = document.getElementById('scCopy');
@@ -1034,14 +1049,14 @@ function scInit(){
       ta.remove();
     }
   };
-  if (scFromHash()) { scWriteControls(); document.getElementById('screener').classList.add('open'); }
-  renderScreener();
+  if (scFromHash()) { scWriteControls(); document.getElementById('screener').classList.add('open'); renderScreener(true); }
+  else renderScreener(false);
 }
 document.getElementById('screenerBtn').onclick = () => {
   document.getElementById('deathwatch').classList.remove('open');
   document.getElementById('journal').classList.remove('open');
   document.getElementById('screener').classList.add('open');
-  renderScreener();
+  renderScreener(true);
 };
 document.getElementById('scClose').onclick = () => document.getElementById('screener').classList.remove('open');
 document.getElementById('sonarBtn2').onclick = () => document.getElementById('sonarBtn').click();
@@ -1051,7 +1066,7 @@ document.getElementById('tmBtn').onclick = () => {
   document.getElementById('tmSlider').focus();
   setTimeout(() => tm.classList.remove('flash'), 1600);
 };
-window.__abyssScreener = { deathScoreFor, zoneFor, scPool, scFilter, scSort, get medRatio(){ return scMedRatio; } }; // QA hook, mirrors window.__abyssPick
+window.__abyssScreener = { deathScoreFor, zoneFor, scPool, scFilter, scSort, creatures3d, get medRatio(){ return scMedRatio; }, get matchIds(){ return [...scMatchIds]; }, get labelIds(){ return [...scLabelIds]; } }; // QA hook, mirrors window.__abyssPick
 
 /* Fossil Time Machine — replays per-day state from /api/history (real snapshots + honest backfill) */
 let historyDays = null; const liveState = new Map();
@@ -1148,10 +1163,16 @@ function animate(t){
     if (c.dying && hash(Math.floor(t/140)+rec.phase) > .82) pulse *= .3;
     rec.flash = Math.max(0, rec.flash - .006);
     const boost = rec.flash*1.6;
-    rec.bodyMat.emissiveIntensity = (.22 + rec.glow*.55)*pulse + boost;
-    rec.halo.material.opacity = clamp((.13 + rec.glow*.5)*pulse + rec.flash*.55, 0, 1);
+    // screener dimming: while the net is open, the catch keeps its glow and
+    // everything else sinks into the dark; the top catches show their names
+    const scOpen = document.getElementById('screener').classList.contains('open');
+    const scTarget = !scOpen ? 1 : (scMatchIds.has(c.id) ? 1 : .12);
+    rec.dim += (scTarget - rec.dim)*.08;
+    const dimF = .2 + .8*rec.dim;
+    rec.bodyMat.emissiveIntensity = ((.22 + rec.glow*.55)*pulse + boost) * dimF;
+    rec.halo.material.opacity = clamp(((.13 + rec.glow*.5)*pulse + rec.flash*.55) * dimF, 0, 1);
     rec.bellyMat.color.setHex(c.dying ? 0x9fb4ba : (c.change24||0)>=0 ? 0x4dffb0 : 0xff8299);
-    const showLabel = rec.flash > .25 || hovered === c || selected === c;
+    const showLabel = rec.flash > .25 || hovered === c || selected === c || (scOpen && scLabelIds.has(c.id));
     rec.label.material.opacity += ((showLabel?1:0) - rec.label.material.opacity)*.18;
     rec.label.visible = rec.label.material.opacity > .02;
   }
