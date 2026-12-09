@@ -249,6 +249,9 @@ real daily snapshots).
 (Death Watch, Sonar Ping with Rex, data panel, Expedition Journal, Fossil
 Time Machine, Daily Deep Dive, end card with the live URL).
 
-- X (build-in-public quote of the @coingecko_api announcement): link
-  updated with the live post URL after the current repost lands.
+- X (build-in-public quote of the @coingecko_api announcement):
+  <https://x.com/stellarlumens29/status/2130664433248805182> — caption
+  v9 (292 words), live app URL, public repo URL, @coingecko_api +
+  @Superteam tags, demo video attached and playing. Verified live 9 Dec
+  2026 ~21:05 WIB.
 - YouTube (unlisted): link added here once the upload finishes.
