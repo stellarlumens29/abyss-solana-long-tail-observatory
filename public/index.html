@@ -85,7 +85,8 @@
   #fps{position:fixed;left:14px;bottom:calc(46vh + 44px);z-index:8;font-size:11px;color:#9fe8c8;background:rgba(2,16,26,.7);
     padding:4px 9px;border-radius:7px;display:none}
   /* phase 3: toolbar, time machine, journal, help */
-  #toolbar{position:fixed;right:18px;top:118px;z-index:6;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 150px);overflow:auto;padding-bottom:6px}
+  #toolbar{position:fixed;right:18px;top:118px;z-index:6;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 300px);overflow:auto;padding-bottom:6px;transition:right .35s cubic-bezier(.2,.9,.25,1)}
+  body.panel-open #toolbar{right:390px}
   #toolbar button,#toolbar a{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:999px;
     padding:9px 16px;font-size:12.5px;font-weight:700;letter-spacing:.08em;cursor:pointer;text-decoration:none;text-align:center;backdrop-filter:blur(8px)}
   #toolbar button:hover,#toolbar a:hover{border-color:var(--accent);color:#fff}
@@ -161,6 +162,85 @@
   .scActions button:hover{border-color:var(--accent);color:#fff}
   .scActions button.primary{background:var(--accent);color:#02150c;border-color:var(--accent)}
   #screener .scFoot{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--dim);line-height:1.6}
+  /* search, alarms, track record, arrivals, compare, lite */
+  #searchBox{position:relative}
+  #searchBox input{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:999px;
+    padding:9px 14px;font-size:12.5px;font-family:inherit;backdrop-filter:blur(8px)}
+  #searchBox input:focus{outline:1px solid var(--accent)}
+  #searchBox input::placeholder{color:rgba(143,184,168,.65)}
+  #searchResults{position:absolute;right:0;top:calc(100% + 6px);width:272px;max-height:46vh;overflow:auto;background:var(--panel);
+    border:1px solid var(--line);border-radius:14px;padding:6px;display:none;backdrop-filter:blur(8px);z-index:8}
+  #searchResults.open{display:block}
+  #searchResults .sRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;cursor:pointer}
+  #searchResults .sRow:hover{background:rgba(0,232,135,.09)}
+  #searchResults .sRow b{color:#fff}
+  #searchResults .sRow .sMeta{font-size:11px;color:var(--dim)}
+  #searchResults .sCmp{flex:none;background:rgba(0,232,135,.12);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:4px 8px;font-size:11px;cursor:pointer}
+  #searchResults .empty{font-size:12.5px;color:var(--dim);padding:8px 10px;line-height:1.5}
+  #alarms,#trackrecord,#arrivals{position:fixed;top:0;left:0;height:100%;width:400px;max-width:94vw;z-index:9;background:linear-gradient(180deg,rgba(3,20,32,.97),rgba(2,10,22,.97));
+    border-right:1px solid var(--line);padding:22px;transform:translateX(-105%);transition:transform .35s cubic-bezier(.2,.9,.25,1);overflow:auto}
+  #alarms.open,#trackrecord.open,#arrivals.open{transform:none}
+  #alarms h2,#trackrecord h2,#arrivals h2{margin:2px 0 4px;font-size:22px;color:#fff}
+  #alarms .close,#trackrecord .close,#arrivals .close{position:absolute;top:14px;right:16px;background:none;border:0;color:var(--dim);font-size:22px;cursor:pointer}
+  #alarms .lRow,#trackrecord .lRow,#arrivals .lRow{border:1px solid rgba(0,232,135,.18);background:rgba(0,232,135,.05);border-radius:13px;padding:12px 14px;margin:11px 0}
+  #alarms .lRow.fired{border-color:rgba(255,176,32,.55);background:rgba(255,176,32,.08)}
+  #alarms .lRow .top,#trackrecord .lRow .top,#arrivals .lRow .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  #alarms .lRow b,#trackrecord .lRow b,#arrivals .lRow b{color:#fff;font-size:15px}
+  #alarms .lRow .st{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+  #alarms .lRow.fired .st{color:#ffb020}
+  #alarms .lRow .why,#trackrecord .lRow .why,#arrivals .lRow .why{font-size:12.5px;line-height:1.55;color:var(--ink);margin-top:5px}
+  #alarms .lRow .meta,#trackrecord .lRow .meta,#arrivals .lRow .meta{font-size:11.5px;color:var(--dim);margin-top:5px;line-height:1.5}
+  #alarms .lRow .del{background:none;border:1px solid rgba(255,93,122,.4);color:#ff8299;border-radius:8px;padding:4px 10px;font-size:11px;cursor:pointer;margin-top:8px}
+  #trackrecord .lRow{cursor:pointer}
+  #trackrecord .lRow:hover{border-color:rgba(0,232,135,.55)}
+  #trackrecord .lRow .score{font-size:20px;font-weight:800;color:#ff8299}
+  #trackrecord .lRow .out{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;padding:3px 9px;border-radius:99px}
+  #trackrecord .out.died{background:rgba(255,93,122,.2);color:#ff8299}
+  #trackrecord .out.survived{background:rgba(0,232,135,.16);color:var(--accent)}
+  #trackrecord .out.watching{background:rgba(143,184,168,.16);color:var(--dim)}
+  #trackrecord .dayHead{margin:18px 0 2px;font-size:12px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+  #trackrecord .dayHead .kind{color:#02120b;background:var(--accent);border-radius:999px;padding:1px 8px;font-size:10px;font-weight:800;letter-spacing:.06em}
+  #trackrecord .dayHead .kind.bf{background:#ffb020}
+  #trackrecord .big{font-size:26px;font-weight:800;color:#fff;margin:10px 0 2px}
+  #trackrecord .big span{color:var(--accent)}
+  #alarms .empty,#trackrecord .empty,#arrivals .empty{font-size:13px;color:var(--dim);line-height:1.6}
+  #alarms .foot,#trackrecord .foot,#arrivals .foot{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--dim);line-height:1.6}
+  #panelBtns{display:flex;gap:8px;margin-top:10px}
+  #panelBtns button{flex:1;background:rgba(0,232,135,.1);border:1px solid var(--line);color:var(--ink);
+    border-radius:11px;padding:11px;font-size:13px;font-weight:700;letter-spacing:.05em;cursor:pointer}
+  #panelBtns button:hover{border-color:var(--accent);color:#fff}
+  #panelBtns button.on{background:var(--accent);color:#02150c;border-color:var(--accent)}
+  #alarmBox{margin-top:14px;border:1px solid rgba(0,232,135,.14);background:rgba(0,232,135,.05);border-radius:13px;padding:12px 14px}
+  #alarmBox h4{margin:0 0 4px;font-size:12px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+  #alarmBox .frow{display:flex;gap:8px;margin:8px 0}
+  #alarmBox select,#alarmBox input{flex:1;min-width:0;background:rgba(0,0,0,.3);border:1px solid rgba(0,232,135,.22);color:var(--ink);
+    border-radius:9px;padding:8px 10px;font-size:13px;font-family:inherit}
+  #alarmBox input::placeholder{color:rgba(143,184,168,.6)}
+  #alarmBox button{width:100%;background:rgba(0,232,135,.1);border:1px solid var(--line);color:var(--ink);
+    border-radius:11px;padding:10px;font-size:13px;font-weight:700;letter-spacing:.05em;cursor:pointer}
+  #alarmBox button:hover{border-color:var(--accent);color:#fff}
+  #alarmBox .note{font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:8px}
+  #compare{position:fixed;inset:0;z-index:30;background:rgba(1,8,18,.8);display:none;align-items:center;justify-content:center;padding:18px}
+  #compare.open{display:flex}
+  #compare .card{width:min(860px,95vw);max-height:88vh;overflow:auto;background:linear-gradient(180deg,rgba(4,30,44,.98),rgba(2,12,24,.98));
+    border:1px solid var(--line);border-radius:20px;padding:24px 28px}
+  #compare h2{margin:2px 0 4px;color:#fff;font-size:24px}
+  #compare .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+  #compare .col{border:1px solid rgba(0,232,135,.16);border-radius:14px;padding:14px 16px;cursor:pointer}
+  #compare .col:hover{border-color:rgba(0,232,135,.5)}
+  #compare .col h3{margin:0 0 2px;color:#fff;font-size:19px}
+  #compare .col .sym{color:var(--accent);letter-spacing:.2em;font-size:11px}
+  #compare table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+  #compare td{padding:6px 2px;border-bottom:1px solid rgba(0,232,135,.1);color:var(--dim)}
+  #compare td:last-child{text-align:right;color:#fff;font-weight:700}
+  #compare .mini{width:100%;height:64px;background:rgba(0,0,0,.25);border-radius:9px;margin-top:10px}
+  #compare .verdict{margin-top:16px;font-size:14.5px;line-height:1.6;background:rgba(0,232,135,.07);border:1px solid rgba(0,232,135,.25);border-radius:12px;padding:12px 14px}
+  #compare .cActions{display:flex;gap:8px;margin-top:16px}
+  #compare .cActions button{flex:1;background:rgba(0,232,135,.1);border:1px solid var(--line);color:var(--ink);
+    border-radius:11px;padding:11px;font-size:13px;font-weight:700;letter-spacing:.05em;cursor:pointer}
+  #compare .cActions button:hover{border-color:var(--accent);color:#fff}
+  #toolbar button.on{background:var(--accent);color:#02150c;border-color:var(--accent)}
+  #toolbar button.on .cnt{color:#02150c}
   /* help card entrance + small screens */
   @keyframes helpIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
   #help.open .card{animation:helpIn .5s cubic-bezier(.2,.9,.25,1)}
@@ -169,6 +249,7 @@
     .stat{min-width:86px;padding:6px 10px} .stat b{font-size:14px}
     #guide{max-width:76vw} #contacts{width:min(308px,86vw)}
     #toolbar{top:152px}
+    body.panel-open #toolbar{display:none}
     #depthMeter{left:10px} #depthReadout{left:10px}
   }
   #journal .entry b{color:#fff} #journal .entry p{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--ink)}
@@ -205,64 +286,72 @@
     </div>
   </div>
   <div class="stats">
-    <div class="stat"><i>Data</i><b><span id="badge">…</span></b></div>
-    <div class="stat"><i>Creatures</i><b id="stCount">n/a</b></div>
-    <div class="stat"><i>Brightest</i><b id="stBright">n/a</b></div>
-    <div class="stat"><i>Fossils</i><b id="stFossil">n/a</b></div>
+    <div class="stat"><i data-i18n="dataStat">Data</i><b><span id="badge">…</span></b></div>
+    <div class="stat"><i data-i18n="creaturesStat">Creatures</i><b id="stCount">n/a</b></div>
+    <div class="stat"><i data-i18n="brightStat">Brightest</i><b id="stBright">n/a</b></div>
+    <div class="stat"><i data-i18n="fossilStat">Fossils</i><b id="stFossil">n/a</b></div>
   </div>
 </header>
 
 <div id="depthMeter"><div class="track" id="depthTrack"></div><div class="marker" id="depthMarker" style="top:0%"></div></div>
 <div id="depthReadout"><b id="depthM">0 m</b><i id="depthZone">Sunlight Zone</i></div>
 <div id="toolbar">
-  <button id="helpBtn">? HOW TO USE</button>
-  <button id="screenerBtn">🔍 SCREENER</button>
-  <button id="deathBtn">☠ DEATH WATCH</button>
-  <button id="sonarBtn2">◉ SONAR PING</button>
-  <button id="tmBtn">⏳ TIME MACHINE</button>
-  <button id="journalBtn">EXPEDITION <span class="cnt" id="tagCount">0 tagged</span></button>
-  <a href="/report" target="_blank" rel="noopener">DAILY DEEP DIVE ↗</a>
+  <div id="searchBox"><input id="searchInput" placeholder="Search a creature…" autocomplete="off" spellcheck="false" data-i18n-ph="searchPh"><div id="searchResults"></div></div>
+  <button id="helpBtn" data-i18n="helpBtn">? HOW TO USE</button>
+  <button id="screenerBtn" data-i18n="screenerBtn">🔍 SCREENER</button>
+  <button id="deathBtn" data-i18n="deathBtn">☠ DEATH WATCH</button>
+  <button id="sonarBtn2" data-i18n="sonarBtn2">◉ SONAR PING</button>
+  <button id="tmBtn" data-i18n="tmBtn">⏳ TIME MACHINE</button>
+  <button id="journalBtn"><span data-i18n="journalBtn">EXPEDITION</span> <span class="cnt" id="tagCount">0 tagged</span></button>
+  <button id="alarmsBtn">🔔 <span data-i18n="alarmsBtn">ALARMS</span> <span class="cnt" id="alarmCount"></span></button>
+  <button id="trackBtn" data-i18n="trackBtn">📜 TRACK RECORD</button>
+  <button id="arrivalsBtn">🆕 <span data-i18n="arrivalsBtn">NEW ARRIVALS</span> <span class="cnt" id="arrivalsCount"></span></button>
+  <button id="liteBtn">LITE MODE</button>
+  <button id="staticBtn" style="display:none">STATIC BG</button>
+  <button id="langBtn">🌐 EN</button>
+  <a href="/report" target="_blank" rel="noopener" data-i18n="reportLink">DAILY DEEP DIVE ↗</a>
 </div>
 
 <div id="timemachine">
-  <div class="tmHead"><h3>⏳ Fossil Time Machine</h3><span id="tmLabel">Loading history…</span></div>
+  <div class="tmHead"><h3 data-i18n="tmTitle">⏳ Fossil Time Machine</h3><span id="tmLabel">Loading history…</span></div>
   <input type="range" id="tmSlider" min="0" max="6" step="1" value="6">
-  <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);letter-spacing:.08em"><span>7 DAYS AGO</span><span>TODAY</span></div>
+  <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);letter-spacing:.08em"><span data-i18n="tmAgo">7 DAYS AGO</span><span data-i18n="tmToday">TODAY</span></div>
 </div>
 
 <aside id="journal">
   <button class="close" id="journalClose">×</button>
-  <div class="sym" style="color:var(--accent);letter-spacing:.2em;font-size:12px">EXPEDITION JOURNAL</div>
-  <h2>Gekko's field notes</h2>
-  <div style="font-size:12.5px;color:var(--dim);line-height:1.55">Tag any creature from its data panel and Gekko writes its story here: price, volume, evolution, and whether it is sinking toward the trench.</div>
+  <div class="sym" style="color:var(--accent);letter-spacing:.2em;font-size:12px" data-i18n="journalSym">EXPEDITION JOURNAL</div>
+  <h2 data-i18n="journalTitle">Gekko's field notes</h2>
+  <div style="font-size:12.5px;color:var(--dim);line-height:1.55" data-i18n="journalIntro">Tag any creature from its data panel and Gekko writes its story here: price, volume, evolution, and whether it is sinking toward the trench.</div>
   <div id="journalBody"><div class="empty">No creatures tagged yet. Click a creature, then press “Tag to follow”.</div></div>
+  <div class="scActions"><button id="expCopy" class="primary" style="flex:1">⧉ COPY EXPEDITION LINK</button></div>
 </aside>
 
 <aside id="deathwatch">
   <button class="close" id="deathClose">×</button>
-  <div class="sym" style="color:#ff8299;letter-spacing:.2em;font-size:12px">DEATH WATCH</div>
-  <h2>Which creature dies next</h2>
-  <div style="font-size:12.5px;color:var(--dim);line-height:1.55">One sharp question, answered from live numbers only. A creature dies when its trading volume dries up against its own normal week and it sinks to the trench as a fossil. Tap any row to inspect that creature.</div>
+  <div class="sym" style="color:#ff8299;letter-spacing:.2em;font-size:12px" data-i18n="deathSym">DEATH WATCH</div>
+  <h2 data-i18n="deathTitle">Which creature dies next</h2>
+  <div style="font-size:12.5px;color:var(--dim);line-height:1.55" data-i18n="deathIntro">One sharp question, answered from live numbers only. A creature dies when its trading volume dries up against its own normal week and it sinks to the trench as a fossil. Tap any row to inspect that creature.</div>
   <div id="dwBody"><div class="empty">Checking the water…</div></div>
   <div class="dwFoot" id="dwFoot"></div>
 </aside>
 
 <aside id="screener">
   <button class="close" id="scClose">×</button>
-  <div class="sym" style="color:var(--accent);letter-spacing:.2em;font-size:12px">SCREENER</div>
-  <h2>Cast your net</h2>
-  <div class="intro">Sweep the whole ocean for the creatures you want. One tap casts a ready made net, or set your own filters. Every number is live from CoinGecko, and the ocean itself lights up what your net catches. Tap any catch to inspect it.</div>
-  <div class="scLabel">Ready made nets</div>
+  <div class="sym" style="color:var(--accent);letter-spacing:.2em;font-size:12px" data-i18n="scSym">SCREENER</div>
+  <h2 data-i18n="scTitle">Cast your net</h2>
+  <div class="intro" data-i18n="scIntro">Sweep the whole ocean for the creatures you want. One tap casts a ready made net, or set your own filters. Every number is live from CoinGecko, and the ocean itself lights up what your net catches. Tap any catch to inspect it.</div>
+  <div class="scLabel" data-i18n="scNets">Ready made nets</div>
   <div class="scPresets" id="scPresets"></div>
   <div class="scFilters">
-    <div class="frow"><label>Market cap</label><input id="scMcapMin" type="number" min="0" placeholder="Min $" inputmode="numeric"><input id="scMcapMax" type="number" min="0" placeholder="Max $" inputmode="numeric"></div>
-    <div class="frow"><label>24h volume</label><input id="scVolMin" type="number" min="0" placeholder="Min $" inputmode="numeric"><input id="scVolMax" type="number" min="0" placeholder="Max $" inputmode="numeric"></div>
-    <div class="frow"><label>24h direction</label><select id="scDir"><option value="any">Any direction</option><option value="up">Rising</option><option value="down">Falling</option></select></div>
-    <div class="frow"><label>Anomaly min</label><input id="scAnom" type="number" min="0" step="0.1" placeholder="x own 7 day baseline" inputmode="decimal"></div>
-    <div class="frow"><label>Death risk</label><select id="scDeath"><option value="any">Any risk</option><option value="watch">Watch or higher</option><option value="high">High or higher</option><option value="critical">Critical only</option></select></div>
-    <div class="frow"><label>Ocean zone</label><select id="scZone"><option value="any">Any zone</option><option value="Sunlight Zone">Sunlight Zone</option><option value="Twilight Zone">Twilight Zone</option><option value="Midnight Zone">Midnight Zone</option><option value="Abyssal Zone">Abyssal Zone</option><option value="The Trench">The Trench</option></select></div>
-    <div class="frow"><label>Sort by</label><select id="scSort"><option value="anomaly">Anomaly score</option><option value="volume">24h volume</option><option value="mcap">Market cap</option><option value="death">Death risk</option><option value="change">24h change</option></select></div>
-    <label class="scCheck"><input id="scHideDying" type="checkbox"> Hide dying creatures</label>
+    <div class="frow"><label data-i18n="scMcap">Market cap</label><input id="scMcapMin" type="number" min="0" placeholder="Min $" inputmode="numeric"><input id="scMcapMax" type="number" min="0" placeholder="Max $" inputmode="numeric"></div>
+    <div class="frow"><label data-i18n="scVol">24h volume</label><input id="scVolMin" type="number" min="0" placeholder="Min $" inputmode="numeric"><input id="scVolMax" type="number" min="0" placeholder="Max $" inputmode="numeric"></div>
+    <div class="frow"><label data-i18n="scDir">24h direction</label><select id="scDir"><option value="any">Any direction</option><option value="up">Rising</option><option value="down">Falling</option></select></div>
+    <div class="frow"><label data-i18n="scAnom">Anomaly min</label><input id="scAnom" type="number" min="0" step="0.1" placeholder="x own 7 day baseline" inputmode="decimal"></div>
+    <div class="frow"><label data-i18n="scDeath">Death risk</label><select id="scDeath"><option value="any">Any risk</option><option value="watch">Watch or higher</option><option value="high">High or higher</option><option value="critical">Critical only</option></select></div>
+    <div class="frow"><label data-i18n="scZone">Ocean zone</label><select id="scZone"><option value="any">Any zone</option><option value="Sunlight Zone">Sunlight Zone</option><option value="Twilight Zone">Twilight Zone</option><option value="Midnight Zone">Midnight Zone</option><option value="Abyssal Zone">Abyssal Zone</option><option value="The Trench">The Trench</option></select></div>
+    <div class="frow"><label data-i18n="scSort">Sort by</label><select id="scSort"><option value="anomaly">Anomaly score</option><option value="volume">24h volume</option><option value="mcap">Market cap</option><option value="death">Death risk</option><option value="change">24h change</option></select></div>
+    <label class="scCheck"><input id="scHideDying" type="checkbox"> <span data-i18n="scHideDying">Hide dying creatures</span></label>
   </div>
   <div id="scCount">Open the ocean to screen it</div>
   <div id="scSummary"></div>
@@ -271,10 +360,49 @@
     <button id="scCopy" class="primary">⧉ COPY LINK TO THIS NET</button>
     <button id="scClear">CLEAR ALL</button>
   </div>
-  <div class="scFoot">The net only catches live numbers · Price data by CoinGecko · Copy link puts your exact net in the page address, so anyone opening the link sees the same catch.</div>
+  <div class="scFoot" data-i18n="scFoot">The net only catches live numbers · Price data by CoinGecko · Copy link puts your exact net in the page address, so anyone opening the link sees the same catch.</div>
 </aside>
 
-<div id="help"><div class="card">
+<aside id="alarms">
+  <button class="close" id="alarmsClose">×</button>
+  <div class="sym" style="color:var(--accent);letter-spacing:.2em;font-size:12px">🔔 ALARMS</div>
+  <h2 data-i18n="alarmsTitle">Your alarms</h2>
+  <div style="font-size:12.5px;color:var(--dim);line-height:1.55" data-i18n="alarmsIntro">Alarms only fire while this page is open. No push notifications, no server side delivery. Set one from any creature's data panel.</div>
+  <div id="alarmsBody"><div class="empty">No alarms set yet. Open a creature and set one from its data panel.</div></div>
+  <div class="foot" data-i18n="alarmsFoot">A fired alarm stays listed with the time it crossed, until you delete it. Prices and anomaly scores are checked against live data every few minutes while the page is open.</div>
+</aside>
+
+<aside id="trackrecord">
+  <button class="close" id="trackClose">×</button>
+  <div class="sym" style="color:var(--accent);letter-spacing:.2em;font-size:12px">📜 TRACK RECORD</div>
+  <h2 data-i18n="trackTitle">Did Death Watch call it right</h2>
+  <div style="font-size:12.5px;color:var(--dim);line-height:1.55" data-i18n="trackIntro">Every past Death Watch pick, judged by what really happened next. Died means the creature sank to the trench as a fossil or its 24h volume fell under $5,000. Survived means its volume recovered to its own baseline. A pick needs a later day at least 2 days out before it can be called, and uncalled picks never count as wins.</div>
+  <div id="trackBody"><div class="empty">Checking the record…</div></div>
+  <div class="foot" data-i18n="trackFoot">Picks from past days are rebuilt from each day's saved snapshot numbers and labelled by the day kind; only today's pick uses the full live Death Watch score.</div>
+</aside>
+
+<aside id="arrivals">
+  <button class="close" id="arrivalsClose">×</button>
+  <div class="sym" style="color:var(--accent);letter-spacing:.2em;font-size:12px">🆕 NEW ARRIVALS</div>
+  <h2 data-i18n="arrivalsTitle">New arrivals</h2>
+  <div style="font-size:12.5px;color:var(--dim);line-height:1.55" data-i18n="arrivalsIntro">Creatures that first appeared in the ocean recently. First seen dates come from saved daily snapshots only, so a creature may have arrived between snapshots; the date shown is the first snapshot that proves it was here.</div>
+  <div id="arrivalsBody"><div class="empty">Checking the snapshots…</div></div>
+  <div class="foot" data-i18n="arrivalsFoot">A creature already present in the oldest saved snapshot is not listed: its true first day cannot be proven.</div>
+</aside>
+
+<div id="compare"><div class="card">
+  <div class="sym" style="color:var(--accent);letter-spacing:.2em;font-size:12px">⇄ COMPARE</div>
+  <h2 data-i18n="compareTitle">Side by side</h2>
+  <div style="font-size:12.5px;color:var(--dim);line-height:1.55" data-i18n="compareIntro">The same numbers for both creatures, so you can see which one is glowing harder and which one is closer to dying.</div>
+  <div id="compareBody"></div>
+  <div class="cActions">
+    <button id="cmpSwap" data-i18n="compareSwap">SWAP SIDES</button>
+    <button id="cmpClear" data-i18n="compareClear">CLEAR</button>
+    <button id="cmpClose" data-i18n="compareClose">CLOSE</button>
+  </div>
+</div></div>
+
+<div id="help"><div class="card" data-i18n-html="helpHtml">
   <div class="who">Gekko · Observatory Guide</div>
   <h2>How to use the Abyss</h2>
   <ol>
@@ -292,12 +420,12 @@
   <button class="go" id="helpGo">START DIVING</button>
 </div></div>
 
-<div id="diveHint">Scroll or drag to dive</div>
+<div id="diveHint" data-i18n="diveHint">Scroll or drag to dive</div>
 <div id="fps"></div>
-<button id="sonarBtn">◉ SONAR PING</button>
+<button id="sonarBtn" data-i18n="sonarBtn2">◉ SONAR PING</button>
 
 <aside id="contacts">
-  <h3>Sonar contacts</h3>
+  <h3 data-i18n="contactsTitle">Sonar contacts</h3>
   <div class="empty" id="contactsBody">The surface is what everyone watches. Fire a sonar ping and the creatures lighting up in the dark, the ones whose volume just woke up, will surface here.</div>
 </aside>
 
@@ -312,20 +440,37 @@
   <h2 id="pName"></h2>
   <div class="evo" id="pEvo"></div>
   <div class="grid">
-    <div class="cell"><i>Price</i><b id="pPrice">n/a</b></div>
-    <div class="cell"><i>Market cap rank</i><b id="pRank">n/a</b></div>
-    <div class="cell"><i>24h change</i><b id="p24">n/a</b></div>
-    <div class="cell"><i>7d change</i><b id="p7">n/a</b></div>
-    <div class="cell"><i>24h volume</i><b id="pVol">n/a</b></div>
-    <div class="cell"><i>Market cap</i><b id="pMcap">n/a</b></div>
+    <div class="cell"><i data-i18n="panelPrice">Price</i><b id="pPrice">n/a</b></div>
+    <div class="cell"><i data-i18n="panelRank">Market cap rank</i><b id="pRank">n/a</b></div>
+    <div class="cell"><i data-i18n="panel24">24h change</i><b id="p24">n/a</b></div>
+    <div class="cell"><i data-i18n="panel7">7d change</i><b id="p7">n/a</b></div>
+    <div class="cell"><i data-i18n="panelVol">24h volume</i><b id="pVol">n/a</b></div>
+    <div class="cell"><i data-i18n="panelMcap">Market cap</i><b id="pMcap">n/a</b></div>
   </div>
   <canvas id="chart" width="640" height="220"></canvas>
-  <div class="score"><div class="n" id="pScore">n/a</div><div><b>Anomaly score</b><br><span style="color:var(--dim);font-size:12.5px">how hard this creature is lighting up versus its own normal</span></div></div>
+  <div class="score"><div class="n" id="pScore">n/a</div><div><b data-i18n="anomTitle">Anomaly score</b><br><span style="color:var(--dim);font-size:12.5px" data-i18n="anomSub">how hard this creature is lighting up versus its own normal</span></div></div>
   <ul class="reasons" id="pReasons"></ul>
   <div class="evo" id="pVolRatio"></div>
   <div class="evo" id="pDeath" style="color:#ff8299"></div>
   <div id="pPool" style="display:none"></div>
   <button id="tagBtn">☆ Tag to follow · Expedition</button>
+  <div id="panelBtns">
+    <button id="cmpBtn">⇄ COMPARE</button>
+    <button id="shareBtn">⧉ COPY LINK</button>
+  </div>
+  <div id="alarmBox">
+    <h4 data-i18n="alarmTitle">Set an alarm</h4>
+    <div class="frow">
+      <select id="alType">
+        <option value="priceAbove" data-i18n="alarmTypeAbove">Price above</option>
+        <option value="priceBelow" data-i18n="alarmTypeBelow">Price below</option>
+        <option value="anomAbove" data-i18n="alarmTypeAnom">Anomaly above</option>
+      </select>
+      <input id="alValue" type="number" min="0" step="any" placeholder="Value in $ or score" data-i18n-ph="alarmValuePh" inputmode="decimal">
+    </div>
+    <button id="alAdd" data-i18n="alarmAdd">SET ALARM</button>
+    <div class="note" data-i18n="alarmNote">Fires once, only while this page is open. No push notifications.</div>
+  </div>
   <div class="panelAttr">Price data by <a href="https://www.coingecko.com?utm_source=abyss&utm_medium=referral" target="_blank" rel="noopener">CoinGecko</a> · ABYSS is an independent hackathon project and is not endorsed or sponsored by CoinGecko</div>
 </aside>
 
@@ -355,7 +500,7 @@ async function loadData(){
   document.getElementById('stBright').textContent = bright ? bright.symbol+' · '+bright.anomalyScore : 'n/a';
   document.getElementById('stFossil').textContent = rawTrench.length;
   document.getElementById('loading').style.display = 'none';
-  say(`“${dataNote}. The brightest creature down here right now is <b>${bright?bright.symbol:''}</b>, anomaly ${bright?bright.anomalyScore:''}. Ping the sonar and I'll call out who's waking up.”`);
+  sayKey('welcome', { note: dataNote, bright: bright ? bright.symbol : '', score: bright ? bright.anomalyScore : '' });
   return bright;
 }
 function say(html, who = 'gekko'){
@@ -363,15 +508,420 @@ function say(html, who = 'gekko'){
   if (who === 'rex'){
     document.getElementById('bubble').innerHTML = '<b class="rex">Rex · Sonar Hunter:</b> '+html;
     document.getElementById('npName').textContent = 'REX';
-    document.getElementById('npRole').innerHTML = 'GeckoTerminal mascot<br>sonar alpha hunter';
+    document.getElementById('npRole').innerHTML = t('rexRole');
     np.className = 'nameplate rex';
   } else {
     document.getElementById('bubble').innerHTML = '<b class="gekko">Gekko · Observatory Guide:</b> '+html;
     document.getElementById('npName').textContent = 'GEKKO';
-    document.getElementById('npRole').innerHTML = 'CoinGecko mascot<br>observatory guide';
+    document.getElementById('npRole').innerHTML = t('gekkoRole');
     np.className = 'nameplate';
   }
 }
+
+/* ============================== i18n: English / Bahasa Indonesia ============================== */
+/* Interface chrome switches language; creature data (names, numbers, reasons)
+   stays as it comes from the API. No dash characters in any string here. */
+const I18N = {
+en: {
+  loading: "Diving to the long tail…",
+  helpBtn: "? HOW TO USE", screenerBtn: "🔍 SCREENER", deathBtn: "☠ DEATH WATCH", sonarBtn2: "◉ SONAR PING",
+  tmBtn: "⏳ TIME MACHINE", journalBtn: "EXPEDITION", reportLink: "DAILY DEEP DIVE ↗",
+  alarmsBtn: "ALARMS", trackBtn: "📜 TRACK RECORD", arrivalsBtn: "NEW ARRIVALS",
+  searchPh: "Search a creature…", tagged: "{n} tagged", diveHint: "Scroll or drag to dive",
+  dataStat: "Data", creaturesStat: "Creatures", brightStat: "Brightest", fossilStat: "Fossils",
+  contactsTitle: "Sonar contacts",
+  contactsEmpty: "The surface is what everyone watches. Fire a sonar ping and the creatures lighting up in the dark, the ones whose volume just woke up, will surface here.",
+  journalSym: "EXPEDITION JOURNAL", journalTitle: "Gekko's field notes",
+  journalIntro: "Tag any creature from its data panel and Gekko writes its story here: price, volume, evolution, and whether it is sinking toward the trench.",
+  journalEmpty: "No creatures tagged yet. Click a creature, then press “Tag to follow”.",
+  journalFossil: "fossil in the trench",
+  deathSym: "DEATH WATCH", deathTitle: "Which creature dies next",
+  deathIntro: "One sharp question, answered from live numbers only. A creature dies when its trading volume dries up against its own normal week and it sinks to the trench as a fossil. Tap any row to inspect that creature.",
+  deathEmpty: "No creature shows a real warning sign right now.",
+  deathLoadFail: "Death Watch could not load right now. Try again in a moment.",
+  deathChecking: "Checking the water…",
+  fullHistory: "Full 7 day history", earlyWarning: "Early warning · snapshot only",
+  dwFoot: "{count} creatures watched · {fossils} already fossils in the trench · {full} with full 7 day history<br>Checked {time} · {source} · Price data by CoinGecko",
+  liveData: "Live data", sampleData: "SAMPLE DATA",
+  scSym: "SCREENER", scTitle: "Cast your net",
+  scIntro: "Sweep the whole ocean for the creatures you want. One tap casts a ready made net, or set your own filters. Every number is live from CoinGecko, and the ocean itself lights up what your net catches. Tap any catch to inspect it.",
+  scNets: "Ready made nets", scMcap: "Market cap", scVol: "24h volume", scDir: "24h direction",
+  scAnom: "Anomaly min", scDeath: "Death risk", scZone: "Ocean zone", scSort: "Sort by",
+  scHideDying: "Hide dying creatures",
+  scAnyDir: "Any direction", scUp: "Rising", scDown: "Falling",
+  scAnyRisk: "Any risk", scWatch: "Watch or higher", scHigh: "High or higher", scCrit: "Critical only",
+  scAnyZone: "Any zone",
+  scSortAnomaly: "Anomaly score", scSortVolume: "24h volume", scSortMcap: "Market cap", scSortDeath: "Death risk", scSortChange: "24h change",
+  scOpen: "Open the ocean to screen it", scEmpty: "Set a filter or tap a preset above.",
+  scEmptyNet: "The net came back empty. Loosen one filter and cast again.",
+  scCopy: "⧉ COPY LINK TO THIS NET", scCopied: "✓ LINK COPIED. SHARE IT ANYWHERE.", scClear: "CLEAR ALL",
+  scFoot: "The net only catches live numbers · Price data by CoinGecko · Copy link puts your exact net in the page address, so anyone opening the link sees the same catch.",
+  scCount: "Today's catch · {n} netted",
+  scMore: "Showing 40 of {n} in the net. Narrow a filter to see the rest.",
+  scSum: "{n} match. {head}, {rising} rising and {falling} falling{fossils}.",
+  scSumFossils: ", {n} already fossils in the trench",
+  scHeadFossil: "most volume left is {sym} with {vol} of 24h volume",
+  scHeadVolume: "biggest volume is {sym} with {vol} in 24h",
+  scHeadMcap: "biggest is {sym} at {mcap} market cap",
+  scHeadDeath: "closest to death is {sym} at risk {score} of 100",
+  scHeadChange: "sharpest move is {sym} at {ch} in 24h",
+  scHeadAnomaly: "brightest is {sym} at anomaly {score}",
+  scEchoMcapMax: "all under {v} market cap", scEchoMcapMin: "all above {v} market cap",
+  scEchoZone: "all in {z}", scEchoAnom: "all at {v}x their own baseline or brighter",
+  scEchoDeath: "all at {v} risk or higher",
+  scDeathWatch: "watch", scDeathHigh: "high", scDeathCritical: "critical",
+  tmTitle: "⏳ Fossil Time Machine", tmLoading: "Loading history…", tmUnavailable: "History unavailable",
+  tmAgo: "7 DAYS AGO", tmToday: "TODAY",
+  tmBackfillDesc: "reconstructed from each creature’s real 7 day CoinGecko series, not a saved snapshot",
+  tmSnapshotDesc: "a real snapshot saved by the observatory",
+  panelPrice: "Price", panelRank: "Market cap rank", panel24: "24h change", panel7: "7d change",
+  panelVol: "24h volume", panelMcap: "Market cap",
+  anomTitle: "Anomaly score", anomSub: "how hard this creature is lighting up versus its own normal",
+  baseMissing: "Baseline history not sampled for this creature yet",
+  poolTitle: "Top on chain pool", poolLiq: "Liquidity", poolVol: "24h pool volume",
+  tagOn: "★ Tagged · in your Expedition (tap to untag)", tagOff: "☆ Tag to follow · Expedition",
+  cmpBtn: "⇄ COMPARE", shareBtn: "⧉ COPY LINK", copiedLink: "✓ LINK COPIED",
+  alarmTitle: "Set an alarm",
+  alarmTypeAbove: "Price above", alarmTypeBelow: "Price below", alarmTypeAnom: "Anomaly above",
+  alarmAdd: "SET ALARM", alarmValuePh: "Value in $ or score",
+  alarmNote: "Fires once, only while this page is open. No push notifications.",
+  alarmsTitle: "Your alarms",
+  alarmsIntro: "Alarms only fire while this page is open. No push notifications, no server side delivery. Set one from any creature's data panel.",
+  alarmsEmpty: "No alarms set yet. Open a creature and set one from its data panel.",
+  alarmsFoot: "A fired alarm stays listed with the time it crossed, until you delete it. Prices and anomaly scores are checked against live data every few minutes while the page is open.",
+  alarmFired: "FIRED {time}", alarmWatching: "Watching", alarmDelete: "Delete",
+  alarmCondAbove: "price rose above {val}", alarmCondBelow: "price fell below {val}", alarmCondAnom: "anomaly rose above {val}",
+  alarmFiredSay: "“Alarm: <b>{sym}</b> {cond}. It crossed {val} at {time}.”",
+  trackTitle: "Did Death Watch call it right",
+  trackIntro: "Every past Death Watch pick, judged by what really happened next. Died means the creature sank to the trench as a fossil or its 24h volume fell under $5,000. Survived means its volume recovered to its own baseline. A pick needs a later day at least 2 days out before it can be called, and uncalled picks never count as wins.",
+  trackEmpty: "No picks recorded yet. Come back tomorrow, the first picks are being written today.",
+  trackLoading: "Checking the record…", trackLoadFail: "The record could not load right now. Try again in a moment.",
+  trackNotEnough: "Not enough called picks yet to score. {watching} picks are still watching.",
+  trackScore: "{wins} of {called} called picks died as predicted · {acc}% accuracy",
+  trackFoot: "Picks from past days are rebuilt from each day's saved snapshot numbers and labelled by the day kind; only today's pick uses the full live Death Watch score.",
+  trackDied: "DIED", trackSurvived: "SURVIVED", trackWatching: "STILL WATCHING",
+  trackJudged: "Called {date} · {kind}",
+  arrivalsTitle: "New arrivals",
+  arrivalsIntro: "Creatures that first appeared in the ocean recently. First seen dates come from saved daily snapshots only, so a creature may have arrived between snapshots; the date shown is the first snapshot that proves it was here.",
+  arrivalsEmpty: "No creature first appeared in the saved snapshots this week. The ocean has been stable, or the snapshot history does not go back far enough to prove a first seen date.",
+  arrivalsOneSnap: "Only one saved snapshot exists, so no first seen date can be proven yet. Check back after tomorrow's snapshot.",
+  arrivalsLoading: "Checking the snapshots…",
+  arrivalsSince: "First seen {date} · in the ocean {n} day{s}",
+  arrivalsNew: "First seen today · new in the ocean",
+  arrivalsAnom: "Anomaly {score} right now",
+  arrivalsFoot: "A creature already present in the oldest saved snapshot is not listed: its true first day cannot be proven.",
+  compareTitle: "Side by side",
+  compareIntro: "The same numbers for both creatures, so you can see which one is glowing harder and which one is closer to dying.",
+  compareEmpty: "Pick a creature to compare. Open any data panel and press COMPARE, then pick a second one.",
+  compareVerdictGlow: "{a} glows harder at anomaly {sa} against {b} at {sb}",
+  compareVerdictDeath: "{a} is closer to dying at risk {sa} of 100 against {b} at {sb}",
+  compareVerdictTieGlow: "Both glow the same at anomaly {s}",
+  compareVerdictTieDeath: "Both carry the same death risk at {s} of 100",
+  compareVerdict: "{glow}. {death}.",
+  compareSwap: "SWAP SIDES", compareClear: "CLEAR", compareClose: "CLOSE",
+  cmpSetA: "“<b>{sym}</b> is side A. Now pick a second creature to compare it with.”",
+  cmpSetB: "“Comparing <b>{a}</b> with <b>{b}</b>. Same numbers, same water.”",
+  cmpCleared: "“Comparison cleared. Pick any two creatures to start again.”",
+  cmpIsA: "SIDE A", cmpIsB: "SIDE B", cmpPickA: "Set as side A", cmpPickB: "Set as side B",
+  searchNoMatch: "No creature matches “{q}”. Try a symbol or part of a name.",
+  searchJump: "“Found <b>{sym}</b>. Diving to it now.”",
+  liteSayOn: "“Lite mode on. Same ocean, same live data, less sparkle, easier on your phone.”",
+  liteSayOff: "“Full mode back on. All the snow, all the light.”",
+  staticSayOn: "“Background held still. The creatures keep swimming.”",
+  staticSayOff: "“Background moving with your dive again.”",
+  liteOn: "LITE MODE", liteOff: "FULL MODE",
+  staticOn: "STATIC BG", staticOff: "MOVING BG",
+  evoLabel: "Evolution stage",
+  trackReconstructed: "Rebuilt from that day's saved numbers",
+  trWhySoon: "too soon to call",
+  trWhyFossil: "sunk to the trench as a fossil",
+  trWhyVolume: "24h volume fell under $5,000",
+  trWhyRecovered: "volume recovered to its own baseline",
+  trWhyNeither: "neither dead nor recovered yet",
+  trWhyNoData: "no later data",
+  liteNote: "Lite mode: fewer particles, dimmer light, same creatures, same live data. A performance mode for weak phones, not a different dataset.",
+  shareCopied: "✓ LINK COPIED. OPEN IT ANYWHERE TO JUMP STRAIGHT TO THIS CREATURE.",
+  expCopied: "✓ EXPEDITION LINK COPIED. OPEN IT ANYWHERE TO REOPEN THE SAME TAGGED CREATURES.",
+  expCopyBtn: "⧉ COPY EXPEDITION LINK", expEmpty: "Tag at least one creature first.",
+  welcome: "“{note}. The brightest creature down here right now is <b>{bright}</b>, anomaly {score}. Ping the sonar and I'll call out who's waking up.”",
+  openPanel: "“That's <b>{sym}</b>. {reason}. {tail}”",
+  panelDying: "Careful, it is fading toward the trench.",
+  panelStage: "Stage {stage} of evolution down here.",
+  sonar: "“Sonar's back, and I hunt what it catches. <b>{n} creatures</b> are lighting up in the dark, loudest is <b>{top}</b> at anomaly {score}. That's volume waking up before the surface notices. That's alpha.”",
+  tmTodaySay: "“Back to today. The ocean is exactly as the live CoinGecko data left it.”",
+  tmPastSay: "“The Fossil Time Machine is showing <b>{date}</b>: {desc}. Glow and scores are replayed for that day; the creatures' shapes keep today's evolution.”",
+  failDive: "Failed to dive: {msg}",
+  gekkoRole: "CoinGecko mascot<br>observatory guide",
+  rexRole: "GeckoTerminal mascot<br>sonar alpha hunter",
+  attrLine: "Price data by <a href=\"https://www.coingecko.com?utm_source=abyss&utm_medium=referral\" target=\"_blank\" rel=\"noopener\">CoinGecko</a> · ABYSS is an independent hackathon project and is not endorsed or sponsored by CoinGecko",
+  evoStage: "Evolution stage {n}: {desc}",
+  volRatioLine: "24h volume vs its own 7d baseline: {r}x",
+  deathLine: "Death Watch risk {s} of 100, {w}: {reason}",
+  storyPrice: "Price is {price}, {ch24} in the last 24h and {ch7} across the week, so the week {week}.",
+  storyWeekKind: "has been kind to it", storyWeekCruel: "has not been kind to it",
+  storyVolUp: "Its volume woke up through the week, from {first}x to {last}x of its own baseline. The glow you see is earned.",
+  storyVolDown: "Its volume thinned out, from {first}x down to {last}x of baseline. The light is going out of this one.",
+  storyVolSteady: "Its volume held steady around {last}x of baseline all week. A quiet, patient swimmer.",
+  storyVolRatio: "Volume is running at {r}x its own 7 day baseline.",
+  storyStage: "Evolution stage {stage} of 3: {desc}.",
+  storyDying: "⚠ It is sinking. If the volume does not come back, the trench takes it, another fossil for the collection.",
+  storyPool: "On chain, its top pool ({name}) holds {liq} of liquidity.",
+  helpHtml: `<div class="who">Gekko · Observatory Guide</div>
+  <h2>How to use the Abyss</h2>
+  <ol>
+    <li><b>Dive:</b> scroll, drag, or use ↑ / ↓ keys. The <b>depth meter</b> on the left shows your metres and zone: Sunlight at the top, then Twilight, Midnight, Abyssal, and the Trench at the bottom. The deeper a creature lives, the smaller its market cap rank.</li>
+    <li><b>Read a creature:</b> body size = market cap · glow brightness = anomaly score (how hard its volume is pumping vs its own 7 day baseline) · colour = 24h direction (green up, red down) · fins, glow spots and tentacles = evolution stage from sustained volume · a flickering, sinking creature is dying toward the trench.</li>
+    <li><b>Search:</b> type a symbol or name in the search box at the top right, or press / anywhere. Pick a result to dive straight to that creature and open its panel.</li>
+    <li><b>Sonar Ping:</b> press the big SONAR PING button. The wave lights up the creatures whose volume just woke up, and <b>Rex</b> lists his top contacts on the left. Click one to inspect it.</li>
+    <li><b>Inspect:</b> click any creature (or fossil) for its full data panel: price, changes, volume, anomaly reasons, and its on chain pool liquidity where GeckoTerminal has one.</li>
+    <li><b>Alarms:</b> in any data panel, set an alarm on price or anomaly. It only fires while this page is open, so keep the tab alive if you want the call.</li>
+    <li><b>Compare:</b> press COMPARE in a data panel to pick side A, then pick a second creature. The same numbers side by side, with one plain verdict.</li>
+    <li><b>Share:</b> COPY LINK in a data panel jumps anyone straight to that creature; COPY EXPEDITION LINK reopens your exact tagged expedition.</li>
+    <li><b>Expedition:</b> in the data panel press <b>“Tag to follow”</b>, then open EXPEDITION (top right). Gekko's journal narrates each tagged creature's story from the real numbers.</li>
+    <li><b>Fossil Time Machine:</b> drag the slider above the sonar button to replay the last 7 days of glow and scores. Days labelled SNAPSHOT are real saved daily snapshots; BACKFILL days are honestly reconstructed from each creature's real 7 day CoinGecko series.</li>
+    <li><b>Death Watch:</b> the DEATH WATCH button (top right) answers one sharp question, which creature dies next, ranked from live volume collapse, with a plain reason for each.</li>
+    <li><b>Track Record:</b> see whether past Death Watch picks really died, judged from later real days, with the accuracy counted only from called picks.</li>
+    <li><b>New Arrivals:</b> creatures that first appeared in the saved snapshots, with the day they were first seen.</li>
+    <li><b>Screener:</b> the SCREENER button (top right) casts a net through all 144 creatures by market cap, 24h volume, direction, glow, death risk and zone, with one tap ready made nets like Dawn Stirring and The Last Flicker. Whatever your net catches lights up in the ocean itself, and Gekko reads the catch out loud. COPY LINK TO THIS NET puts your exact net in the page address, so anyone opening the link sees the same catch.</li>
+    <li><b>Every tool lives in the toolbar</b> (top right): How to use, Search, Screener, Death Watch, Track Record, New Arrivals, Alarms, Sonar Ping, Time Machine, Expedition, Compare and Daily Deep Dive, all one tap away.</li>
+    <li><b>Daily Deep Dive:</b> the DAILY DEEP DIVE button (top right) opens today's shareable poster: brightest creature and newest fossil, generated from live data.</li>
+    <li><b>Lite Mode:</b> fewer particles and dimmer light for weak phones. Same creatures, same live data, just less sparkle. The language button switches the whole interface between English and Bahasa Indonesia.</li>
+  </ol>
+  <button class="go" id="helpGo">START DIVING</button>`,
+},
+id: {
+  loading: "Menyelam ke long tail…",
+  helpBtn: "? CARA PAKAI", screenerBtn: "🔍 PENYARING", deathBtn: "☠ PENGAWAS AJAL", sonarBtn2: "◉ PING SONAR",
+  tmBtn: "⏳ MESIN WAKTU", journalBtn: "EKSPEDISI", reportLink: "SELAMAN HARIAN ↗",
+  alarmsBtn: "ALARM", trackBtn: "📜 REKAM JEJAK", arrivalsBtn: "PENDATANG BARU",
+  searchPh: "Cari makhluk…", tagged: "{n} ditandai", diveHint: "Gulir atau seret untuk menyelam",
+  dataStat: "Data", creaturesStat: "Makhluk", brightStat: "Paling Terang", fossilStat: "Fosil",
+  contactsTitle: "Kontak sonar",
+  contactsEmpty: "Permukaan itu yang dilihat semua orang. Bunyikan ping sonar dan makhluk yang menyala dalam gelap, yang volumenya baru bangun, akan muncul di sini.",
+  journalSym: "JURNAL EKSPEDISI", journalTitle: "Catatan lapangan Gekko",
+  journalIntro: "Tandai makhluk apa saja dari panel datanya dan Gekko akan menulis kisahnya di sini: harga, volume, evolusi, dan apakah ia sedang tenggelam menuju parit.",
+  journalEmpty: "Belum ada makhluk yang ditandai. Klik makhluk, lalu tekan “Tandai untuk diikuti”.",
+  journalFossil: "fosil di parit",
+  deathSym: "PENGAWAS AJAL", deathTitle: "Makhluk mana yang mati duluan",
+  deathIntro: "Satu pertanyaan tajam, dijawab dari angka live saja. Makhluk mati saat volume perdagangannya mengering dibanding minggu normalnya sendiri lalu ia tenggelam ke parit sebagai fosil. Ketuk baris mana saja untuk memeriksanya.",
+  deathEmpty: "Tidak ada makhluk yang menunjukkan tanda bahaya nyata sekarang.",
+  deathLoadFail: "Pengawas Ajal tidak bisa dimuat sekarang. Coba lagi sebentar lagi.",
+  deathChecking: "Memeriksa air…",
+  fullHistory: "Riwayat 7 hari penuh", earlyWarning: "Peringatan dini · hanya dari potret hari ini",
+  dwFoot: "{count} makhluk diawasi · {fossils} sudah jadi fosil di parit · {full} dengan riwayat 7 hari penuh<br>Diperiksa {time} · {source} · Data harga oleh CoinGecko",
+  liveData: "Data live", sampleData: "DATA CONTOH",
+  scSym: "PENYARING", scTitle: "Tebar jaringmu",
+  scIntro: "Sapu seluruh lautan untuk mencari makhluk yang kamu mau. Sekali ketuk menebar jaring yang sudah jadi, atau atur sendiri filternya. Semua angka live dari CoinGecko, dan lautnya sendiri menyalakan apa yang ditangkap jaringmu. Ketuk tangkapan mana saja untuk memeriksanya.",
+  scNets: "Jaring siap pakai", scMcap: "Kapitalisasi pasar", scVol: "Volume 24 jam", scDir: "Arah 24 jam",
+  scAnom: "Anomali min", scDeath: "Risiko mati", scZone: "Zona laut", scSort: "Urutkan",
+  scHideDying: "Sembunyikan yang merana",
+  scAnyDir: "Arah mana saja", scUp: "Naik", scDown: "Turun",
+  scAnyRisk: "Risiko mana saja", scWatch: "Waspada ke atas", scHigh: "Tinggi ke atas", scCrit: "Kritis saja",
+  scAnyZone: "Zona mana saja",
+  scSortAnomaly: "Skor anomali", scSortVolume: "Volume 24 jam", scSortMcap: "Market cap", scSortDeath: "Risiko mati", scSortChange: "Perubahan 24 jam",
+  scOpen: "Buka lautnya untuk menyaring", scEmpty: "Atur filter atau ketuk preset di atas.",
+  scEmptyNet: "Jaring kembali kosong. Longgarkan satu filter lalu tebar lagi.",
+  scCopy: "⧉ SALIN TAUTAN JARING INI", scCopied: "✓ TAUTAN DISALIN. BAGIKAN KE MANA SAJA.", scClear: "HAPUS SEMUA",
+  scFoot: "Jaring hanya menangkap angka live · Data harga oleh CoinGecko · Salin tautan menaruh jaring persis ini di alamat halaman, jadi siapa pun yang membuka tautan itu melihat tangkapan yang sama.",
+  scCount: "Tangkapan hari ini · {n} terjaring",
+  scMore: "Menampilkan 40 dari {n} di jaring. Persempit filter untuk melihat sisanya.",
+  scSum: "{n} cocok. {head}, {rising} naik dan {falling} turun{fossils}.",
+  scSumFossils: ", {n} sudah jadi fosil di parit",
+  scHeadFossil: "volume tersisa paling besar adalah {sym} dengan {vol} volume 24 jam",
+  scHeadVolume: "volume terbesar adalah {sym} dengan {vol} dalam 24 jam",
+  scHeadMcap: "terbesar adalah {sym} di market cap {mcap}",
+  scHeadDeath: "paling dekat ke ajal adalah {sym} di risiko {score} dari 100",
+  scHeadChange: "gerakan paling tajam adalah {sym} di {ch} dalam 24 jam",
+  scHeadAnomaly: "paling terang adalah {sym} di anomali {score}",
+  scEchoMcapMax: "semua di bawah {v} market cap", scEchoMcapMin: "semua di atas {v} market cap",
+  scEchoZone: "semua di {z}", scEchoAnom: "semua di {v}x baseline sendiri atau lebih terang",
+  scEchoDeath: "semua di risiko {v} atau lebih tinggi",
+  scDeathWatch: "waspada", scDeathHigh: "tinggi", scDeathCritical: "kritis",
+  tmTitle: "⏳ Mesin Waktu Fosil", tmLoading: "Memuat riwayat…", tmUnavailable: "Riwayat tidak tersedia",
+  tmAgo: "7 HARI LALU", tmToday: "HARI INI",
+  tmBackfillDesc: "direkonstruksi dari deret 7 hari CoinGecko tiap makhluk, bukan potret yang tersimpan",
+  tmSnapshotDesc: "potret nyata yang disimpan observatorium",
+  panelPrice: "Harga", panelRank: "Peringkat market cap", panel24: "Perubahan 24 jam", panel7: "Perubahan 7 hari",
+  panelVol: "Volume 24 jam", panelMcap: "Market cap",
+  anomTitle: "Skor anomali", anomSub: "seberapa keras makhluk ini menyala dibanding normalnya sendiri",
+  baseMissing: "Riwayat baseline belum diambil untuk makhluk ini",
+  poolTitle: "Pool rantai teratas", poolLiq: "Likuiditas", poolVol: "Volume pool 24 jam",
+  tagOn: "★ Ditandai · di Ekspedisimu (ketuk untuk melepas)", tagOff: "☆ Tandai untuk diikuti · Ekspedisi",
+  cmpBtn: "⇄ BANDINGKAN", shareBtn: "⧉ SALIN TAUTAN", copiedLink: "✓ TAUTAN DISALIN",
+  alarmTitle: "Pasang alarm",
+  alarmTypeAbove: "Harga di atas", alarmTypeBelow: "Harga di bawah", alarmTypeAnom: "Anomali di atas",
+  alarmAdd: "PASANG ALARM", alarmValuePh: "Nilai dalam $ atau skor",
+  alarmNote: "Berbunyi sekali, hanya saat halaman ini terbuka. Tanpa notifikasi push.",
+  alarmsTitle: "Alarm kamu",
+  alarmsIntro: "Alarm hanya berbunyi saat halaman ini terbuka. Tanpa notifikasi push, tanpa pengiriman server. Pasang dari panel data makhluk mana saja.",
+  alarmsEmpty: "Belum ada alarm. Buka makhluk lalu pasang dari panel datanya.",
+  alarmsFoot: "Alarm yang sudah berbunyi tetap tercatat dengan waktu ia melewati batas, sampai kamu menghapusnya. Harga dan skor anomali diperiksa dari data live setiap beberapa menit selama halaman terbuka.",
+  alarmFired: "BERBUNYI {time}", alarmWatching: "Mengawasi", alarmDelete: "Hapus",
+  alarmCondAbove: "harga naik di atas {val}", alarmCondBelow: "harga turun di bawah {val}", alarmCondAnom: "anomali naik di atas {val}",
+  alarmFiredSay: "“Alarm: <b>{sym}</b> {cond}. Melewati {val} pada {time}.”",
+  trackTitle: "Apakah Pengawas Ajal menebak dengan benar",
+  trackIntro: "Setiap tebakan Pengawas Ajal di masa lalu, dinilai dari apa yang sungguh terjadi setelahnya. Mati artinya makhluk itu tenggelam ke parit sebagai fosil atau volume 24 jamnya jatuh di bawah $5.000. Selamat artinya volumenya pulih ke dasarnya sendiri. Tebakan butuh satu hari setelahnya yang setidaknya 2 hari kemudian sebelum bisa dinilai, dan tebakan yang belum dinilai tidak pernah dihitung sebagai kemenangan.",
+  trackEmpty: "Belum ada tebakan yang tercatat. Kembali besok, tebakan pertama sedang ditulis hari ini.",
+  trackLoading: "Memeriksa rekam jejak…", trackLoadFail: "Rekam jejak tidak bisa dimuat sekarang. Coba lagi sebentar lagi.",
+  trackNotEnough: "Belum cukup tebakan yang dinilai untuk memberi skor. {watching} tebakan masih mengawasi.",
+  trackScore: "{wins} dari {called} tebakan yang dinilai mati seperti yang diprediksi · akurasi {acc}%",
+  trackFoot: "Tebakan dari hari hari lalu dibangun ulang dari angka potret yang tersimpan di hari itu dan diberi label sesuai jenis harinya; hanya tebakan hari ini yang memakai skor Pengawas Ajal live penuh.",
+  trackDied: "MATI", trackSurvived: "SELAMAT", trackWatching: "MASIH MENGAWASI",
+  trackJudged: "Dinilai {date} · {kind}",
+  arrivalsTitle: "Pendatang baru",
+  arrivalsIntro: "Makhluk yang pertama kali muncul di laut belum lama ini. Tanggal pertama terlihat berasal dari potret harian yang tersimpan saja, jadi makhluk bisa saja tiba di antara dua potret; tanggal yang ditampilkan adalah potret pertama yang membuktikan ia sudah ada di sini.",
+  arrivalsEmpty: "Tidak ada makhluk yang pertama kali muncul di potret yang tersimpan minggu ini. Lautnya stabil, atau riwayat potretnya belum cukup jauh ke belakang untuk membuktikan tanggal pertama terlihat.",
+  arrivalsOneSnap: "Baru ada satu potret tersimpan, jadi belum ada tanggal pertama terlihat yang bisa dibuktikan. Periksa lagi setelah potret besok.",
+  arrivalsLoading: "Memeriksa potret…",
+  arrivalsSince: "Pertama terlihat {date} · di laut {n} hari",
+  arrivalsNew: "Pertama terlihat hari ini · baru di laut",
+  arrivalsAnom: "Anomali {score} sekarang",
+  arrivalsFoot: "Makhluk yang sudah ada di potret tersimpan tertua tidak dicantumkan: hari pertamanya yang benar tidak bisa dibuktikan.",
+  compareTitle: "Berdampingan",
+  compareIntro: "Angka yang sama untuk kedua makhluk, supaya kamu bisa melihat mana yang menyala lebih keras dan mana yang lebih dekat ke ajal.",
+  compareEmpty: "Pilih makhluk untuk dibandingkan. Buka panel data mana saja lalu tekan BANDINGKAN, kemudian pilih yang kedua.",
+  compareVerdictGlow: "{a} menyala lebih keras di anomali {sa} melawan {b} di {sb}",
+  compareVerdictDeath: "{a} lebih dekat ke ajal dengan risiko {sa} dari 100 melawan {b} di {sb}",
+  compareVerdictTieGlow: "Keduanya menyala sama di anomali {s}",
+  compareVerdictTieDeath: "Keduanya membawa risiko mati yang sama di {s} dari 100",
+  compareVerdict: "{glow}. {death}.",
+  compareSwap: "TUKAR SISI", compareClear: "HAPUS", compareClose: "TUTUP",
+  cmpSetA: "“<b>{sym}</b> jadi sisi A. Sekarang pilih makhluk kedua untuk membandingkannya.”",
+  cmpSetB: "“Membandingkan <b>{a}</b> dengan <b>{b}</b>. Angka yang sama, air yang sama.”",
+  cmpCleared: "“Perbandingan dihapus. Pilih dua makhluk mana saja untuk mulai lagi.”",
+  cmpIsA: "SISI A", cmpIsB: "SISI B", cmpPickA: "Jadikan sisi A", cmpPickB: "Jadikan sisi B",
+  searchNoMatch: "Tidak ada makhluk yang cocok dengan “{q}”. Coba simbol atau sebagian nama.",
+  searchJump: "“Ketemu <b>{sym}</b>. Menyelam ke sana sekarang.”",
+  liteSayOn: "“Mode ringan aktif. Laut yang sama, data live yang sama, kilau lebih sedikit, lebih ramah di ponselmu.”",
+  liteSayOff: "“Mode penuh kembali. Semua salju, semua cahaya.”",
+  staticSayOn: "“Latar ditahan diam. Makhluknya tetap berenang.”",
+  staticSayOff: "“Latar bergerak mengikuti penyelamanmu lagi.”",
+  liteOn: "MODE RINGAN", liteOff: "MODE PENUH",
+  staticOn: "LATAR DIAM", staticOff: "LATAR BERGERAK",
+  evoLabel: "Tahap evolusi",
+  trackReconstructed: "Dibangun ulang dari angka potret hari itu",
+  trWhySoon: "terlalu cepat untuk diputuskan",
+  trWhyFossil: "tenggelam ke palung jadi fosil",
+  trWhyVolume: "volume 24 jam turun di bawah $5.000",
+  trWhyRecovered: "volume kembali ke dasarnya sendiri",
+  trWhyNeither: "belum mati, belum pulih",
+  trWhyNoData: "tidak ada data berikutnya",
+  liteNote: "Mode ringan: partikel lebih sedikit, cahaya lebih redup, makhluk yang sama, data live yang sama. Mode performa untuk ponsel yang lemah, bukan dataset yang berbeda.",
+  shareCopied: "✓ TAUTAN DISALIN. BUKA DI MANA SAJA UNTUK LOMPAT LANGSUNG KE MAKHLUK INI.",
+  expCopied: "✓ TAUTAN EKSPEDISI DISALIN. BUKA DI MANA SAJA UNTUK MEMBUKA LAGI MAKHLUK YANG SAMA.",
+  expCopyBtn: "⧉ SALIN TAUTAN EKSPEDISI", expEmpty: "Tandai setidaknya satu makhluk dulu.",
+  welcome: "“{note}. Makhluk paling terang di bawah sini sekarang adalah <b>{bright}</b>, anomali {score}. Bunyikan sonar dan aku akan sebut siapa yang bangun.”",
+  openPanel: "“Itu <b>{sym}</b>. {reason}. {tail}”",
+  panelDying: "Hati hati, ia sedang merana menuju parit.",
+  panelStage: "Tahap {stage} evolusi di bawah sini.",
+  sonar: "“Sonar kembali, dan aku memburu apa yang tertangkap. <b>{n} makhluk</b> menyala dalam gelap, paling keras adalah <b>{top}</b> di anomali {score}. Itu volume yang bangun sebelum permukaan sadar. Itu alpha.”",
+  tmTodaySay: "“Kembali ke hari ini. Lautnya persis seperti yang ditinggalkan data live CoinGecko.”",
+  tmPastSay: "“Mesin Waktu Fosil menampilkan <b>{date}</b>: {desc}. Cahaya dan skor diputar ulang untuk hari itu; bentuk makhluk tetap memakai evolusi hari ini.”",
+  failDive: "Gagal menyelam: {msg}",
+  gekkoRole: "maskot CoinGecko<br>pemandu observatorium",
+  rexRole: "maskot GeckoTerminal<br>pemburu alpha sonar",
+  attrLine: "Data harga oleh <a href=\"https://www.coingecko.com?utm_source=abyss&utm_medium=referral\" target=\"_blank\" rel=\"noopener\">CoinGecko</a> · ABYSS adalah proyek hackathon independen dan tidak didukung atau disponsori oleh CoinGecko",
+  evoStage: "Tahap evolusi {n}: {desc}",
+  volRatioLine: "Volume 24 jam vs baseline 7 harinya sendiri: {r}x",
+  deathLine: "Risiko Pengawas Ajal {s} dari 100, {w}: {reason}",
+  storyPrice: "Harganya {price}, {ch24} dalam 24 jam terakhir dan {ch7} sepanjang minggu, jadi minggu ini {week}.",
+  storyWeekKind: "baik padanya", storyWeekCruel: "tidak baik padanya",
+  storyVolUp: "Volumenya bangun sepanjang minggu, dari {first}x ke {last}x dasarnya sendiri. Cahaya yang kamu lihat memang pantas didapat.",
+  storyVolDown: "Volumenya menipis, dari {first}x turun ke {last}x baseline. Cahaya makhluk ini sedang padam.",
+  storyVolSteady: "Volumenya bertahan di sekitar {last}x baseline sepanjang minggu. Perenang yang tenang dan sabar.",
+  storyVolRatio: "Volume berjalan di {r}x baseline 7 harinya sendiri.",
+  storyStage: "Tahap evolusi {stage} dari 3: {desc}.",
+  storyDying: "⚠ Ia sedang tenggelam. Kalau volumenya tidak kembali, parit yang mengambilnya, fosil lain untuk koleksi.",
+  storyPool: "Di rantai, pool teratasnya ({name}) memegang likuiditas {liq}.",
+  helpHtml: `<div class="who">Gekko · Pemandu Observatorium</div>
+  <h2>Cara memakai Abyss</h2>
+  <ol>
+    <li><b>Menyelam:</b> gulir, seret, atau pakai tombol ↑ / ↓. <b>Pengukur kedalaman</b> di kiri menunjukkan metermu dan zonanya: Cahaya di atas, lalu Senja, Tengah Malam, Abisal, dan Parit di bawah. Makin dalam makhluk tinggal, makin kecil peringkat market cap-nya.</li>
+    <li><b>Membaca makhluk:</b> ukuran tubuh = market cap · terang cahaya = skor anomali (seberapa kencang volumenya memompa dibanding baseline 7 harinya sendiri) · warna = arah 24 jam (hijau naik, merah turun) · sirip, bintik cahaya dan tentakel = tahap evolusi dari volume yang bertahan · makhluk yang berkedip dan tenggelam sedang merana menuju parit.</li>
+    <li><b>Mencari:</b> ketik simbol atau nama di kotak pencarian kanan atas, atau tekan / di mana saja. Pilih hasil untuk menyelam langsung ke makhluk itu dan membuka panelnya.</li>
+    <li><b>Ping Sonar:</b> tekan tombol PING SONAR yang besar. Gelombangnya menyalakan makhluk yang volumenya baru bangun, dan <b>Rex</b> mencatat kontak teratasnya di kiri. Klik satu untuk memeriksanya.</li>
+    <li><b>Memeriksa:</b> klik makhluk apa saja (atau fosil) untuk melihat panel datanya lengkap: harga, perubahan, volume, alasan anomali, dan likuiditas pool rantai di tempat GeckoTerminal punya datanya.</li>
+    <li><b>Alarm:</b> di panel data mana saja, pasang alarm harga atau anomali. Alarm hanya berbunyi saat halaman ini terbuka, jadi biarkan tab tetap hidup kalau mau mendengar panggilannya.</li>
+    <li><b>Membandingkan:</b> tekan BANDINGKAN di panel data untuk memilih sisi A, lalu pilih makhluk kedua. Angka yang sama berdampingan, dengan satu putusan yang jelas.</li>
+    <li><b>Berbagi:</b> SALIN TAUTAN di panel data melompatkan siapa pun langsung ke makhluk itu; SALIN TAUTAN EKSPEDISI membuka lagi ekspedisi bertanda yang sama persis.</li>
+    <li><b>Ekspedisi:</b> di panel data tekan <b>“Tandai untuk diikuti”</b>, lalu buka EKSPEDISI (kanan atas). Jurnal Gekko menceritakan kisah tiap makhluk yang ditandai dari angka yang nyata.</li>
+    <li><b>Mesin Waktu Fosil:</b> seret penggeser di atas tombol sonar untuk memutar ulang 7 hari terakhir cahaya dan skor. Hari berlabel SNAPSHOT adalah potret harian nyata yang tersimpan; hari BACKFILL direkonstruksi dengan jujur dari deret 7 hari CoinGecko tiap makhluk.</li>
+    <li><b>Pengawas Ajal:</b> tombol PENGAWAS AJAL (kanan atas) menjawab satu pertanyaan tajam, makhluk mana yang mati duluan, diurutkan dari volume live yang runtuh, dengan alasan yang jelas untuk tiap makhluk.</li>
+    <li><b>Rekam Jejak:</b> lihat apakah tebakan Pengawas Ajal di masa lalu benar benar mati, dinilai dari hari hari nyata setelahnya, dengan akurasi yang dihitung hanya dari tebakan yang sudah dinilai.</li>
+    <li><b>Pendatang Baru:</b> makhluk yang pertama kali muncul di potret yang tersimpan, lengkap dengan hari pertama mereka terlihat.</li>
+    <li><b>Penyaring:</b> tombol PENYARING (kanan atas) menebar jaring ke seluruh 144 makhluk berdasarkan market cap, volume 24 jam, arah, cahaya, risiko mati dan zona, dengan jaring siap pakai sekali ketuk seperti Dawn Stirring dan The Last Flicker. Apa pun yang ditangkap jaringmu menyala di lautnya sendiri, dan Gekko membacakan tangkapannya dengan lantang. SALIN TAUTAN JARING INI menaruh jaring persis itu di alamat halaman, jadi siapa pun yang membuka tautan itu melihat tangkapan yang sama.</li>
+    <li><b>Semua alat ada di toolbar</b> (kanan atas): Cara Pakai, Cari, Penyaring, Pengawas Ajal, Rekam Jejak, Pendatang Baru, Alarm, Ping Sonar, Mesin Waktu, Ekspedisi, Bandingkan dan Selaman Harian, semua sekali ketuk.</li>
+    <li><b>Selaman Harian:</b> tombol SELAMAN HARIAN (kanan atas) membuka poster hari ini yang bisa dibagikan: makhluk paling terang dan fosil terbaru, dibuat dari data live.</li>
+    <li><b>Mode Ringan:</b> partikel lebih sedikit dan cahaya lebih redup untuk ponsel yang lemah. Makhluk yang sama, data live yang sama, hanya kilau yang berkurang. Tombol bahasa mengganti seluruh tampilan antara English dan Bahasa Indonesia.</li>
+  </ol>
+  <button class="go" id="helpGo">MULAI MENYELAM</button>`,
+},
+};
+let lang = localStorage.getItem('abyss_lang') || 'en';
+if (!I18N[lang]) lang = 'en';
+function t(k, vars){
+  let s = (I18N[lang] && I18N[lang][k] != null) ? I18N[lang][k] : (I18N.en[k] != null ? I18N.en[k] : k);
+  if (vars) for (const [kk, vv] of Object.entries(vars)) s = s.split('{' + kk + '}').join(vv == null ? 'n/a' : String(vv));
+  return s;
+}
+function sayKey(key, vars, who){ say(t(key, vars), who); }
+const EVO_TEXT = {
+  en: ['Fading, sinking toward the trench','Drifter, holding its depth','Evolving, fins grown from sustained volume','Apex glow, tentacled, patterned, impossible to miss'],
+  id: ['Merana, tenggelam menuju parit','Perenang, bertahan di kedalamannya','Berkembang, sirip tumbuh dari volume yang bertahan','Puncak cahaya, bertentakel, berpola, mustahil dilewatkan'],
+};
+const ZONE_TEXT = {
+  en: {'Sunlight Zone':'Sunlight Zone','Twilight Zone':'Twilight Zone','Midnight Zone':'Midnight Zone','Abyssal Zone':'Abyssal Zone','The Trench':'The Trench'},
+  id: {'Sunlight Zone':'Zona Cahaya','Twilight Zone':'Zona Senja','Midnight Zone':'Zona Tengah Malam','Abyssal Zone':'Zona Abisal','The Trench':'Parit'},
+};
+function zoneName(n){ return ((ZONE_TEXT[lang] || ZONE_TEXT.en)[n]) || n; }
+function zoneShort(n){
+  const z = zoneName(n);
+  if (lang === 'id') return z.replace(/^Zona /, '');
+  return z.replace(/ Zone$/, '');
+}
+function applyLang(){
+  document.documentElement.lang = lang === 'id' ? 'id' : 'en';
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.getElementById('langBtn').textContent = lang === 'id' ? '🌐 ID' : '🌐 EN';
+  const cb = document.getElementById('contactsBody');
+  if (cb.classList.contains('empty')) cb.textContent = t('contactsEmpty');
+  renderDepthLabels();
+  renderLiteBtn();
+  renderScOptions();
+  document.getElementById('expCopy').textContent = t('expCopyBtn');
+  document.getElementById('cmpSwap').textContent = t('compareSwap');
+  document.getElementById('cmpClear').textContent = t('compareClear');
+  renderCmpBtn(selected);
+  if (document.getElementById('deathwatch').classList.contains('open')) loadDeathWatch();
+  saveTagged();
+  renderJournal();
+  renderScreener(false);
+  renderAlarms();
+  if (trackData) renderTrackRecord();
+  if (arrivalsData) renderArrivals();
+  if (compareA || compareB) renderCompare();
+  if (selected) openPanel(selected);
+}
+function renderDepthLabels(){
+  document.querySelectorAll('#depthMeter .zl').forEach(el => el.remove());
+  document.getElementById('depthMeter').insertAdjacentHTML('beforeend', ZONES.map((z, i) => {
+    const from = i ? ZONES[i - 1].to : 0, mid = (from + Math.min(z.to, 1)) / 2;
+    return `<span class="zl" style="position:absolute;left:52px;top:calc(${mid * 100}% - 6px);white-space:nowrap">${zoneShort(z.name)}</span>`;
+  }).join(''));
+}
+function renderScOptions(){
+  const setOpts = (id, map) => {
+    const sel = document.getElementById(id);
+    [...sel.options].forEach(o => { if (map[o.value] != null) o.textContent = map[o.value]; });
+  };
+  setOpts('scDir', { any: t('scAnyDir'), up: t('scUp'), down: t('scDown') });
+  setOpts('scDeath', { any: t('scAnyRisk'), watch: t('scWatch'), high: t('scHigh'), critical: t('scCrit') });
+  setOpts('scZone', { any: t('scAnyZone'), 'Sunlight Zone': zoneName('Sunlight Zone'), 'Twilight Zone': zoneName('Twilight Zone'), 'Midnight Zone': zoneName('Midnight Zone'), 'Abyssal Zone': zoneName('Abyssal Zone'), 'The Trench': zoneName('The Trench') });
+  setOpts('scSort', { anomaly: t('scSortAnomaly'), volume: t('scSortVolume'), mcap: t('scSortMcap'), death: t('scSortDeath'), change: t('scSortChange') });
+}
+
 
 /* ============================== three.js scene ============================== */
 const SURF_Y = 26, FLOOR_Y = -150, WORLD_H = SURF_Y - FLOOR_Y; // 176 world units of water
@@ -387,10 +937,7 @@ document.getElementById('depthTrack').innerHTML = ZONES.map((z,i)=>{
   const from = i? ZONES[i-1].to : 0;
   return `<div class="band" style="height:${(z.to-from)*100}%;background:${z.css}"></div>`;
 }).join('');
-document.getElementById('depthMeter').insertAdjacentHTML('beforeend', ZONES.map((z,i)=>{
-  const from = i? ZONES[i-1].to : 0, mid = (from+Math.min(z.to,1))/2;
-  return `<span style="position:absolute;left:52px;top:calc(${mid*100}% - 6px);white-space:nowrap">${z.name.replace(' Zone','')}</span>`;
-}).join(''));
+renderDepthLabels();
 const zoneAt = f => ZONES.find(z=>f<=z.to) || ZONES[ZONES.length-1];
 const yAt = f => SURF_Y - f*WORLD_H;
 
@@ -675,8 +1222,8 @@ function fireSonarVisual(){
 let diveFrac = clamp(parseFloat(QS.get('dive')||'0.04'), 0, 1), targetDive = diveFrac;
 let camY = yAt(diveFrac)+10, pointer = {x:0, y:0}, selected = null, hovered = null;
 let dragStart = null, dragMoved = 0;
-addEventListener('wheel', e => { targetDive = clamp(targetDive + e.deltaY*.00042, 0, 1); }, {passive:true});
-canvas.addEventListener('pointerdown', e => { dragStart = {y:e.clientY, dive:targetDive}; dragMoved = 0; });
+addEventListener('wheel', e => { targetDive = clamp(targetDive + e.deltaY*.00042, 0, 1); panTargetX = null; }, {passive:true});
+canvas.addEventListener('pointerdown', e => { dragStart = {y:e.clientY, dive:targetDive}; dragMoved = 0; panTargetX = null; });
 addEventListener('pointermove', e => {
   pointer.x = (e.clientX/innerWidth)*2-1; pointer.y = (e.clientY/innerHeight)*2-1;
   if (dragStart){ const dy = e.clientY - dragStart.y; dragMoved = Math.max(dragMoved, Math.abs(dy));
@@ -684,8 +1231,8 @@ addEventListener('pointermove', e => {
 });
 addEventListener('pointerup', () => { dragStart = null; });
 addEventListener('keydown', e => {
-  if (e.key === 'ArrowDown') targetDive = clamp(targetDive+.07,0,1);
-  if (e.key === 'ArrowUp') targetDive = clamp(targetDive-.07,0,1);
+  if (e.key === 'ArrowDown') { targetDive = clamp(targetDive+.07,0,1); panTargetX = null; }
+  if (e.key === 'ArrowUp') { targetDive = clamp(targetDive-.07,0,1); panTargetX = null; }
 });
 const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2();
 function pickAt(cx, cy){
@@ -704,11 +1251,12 @@ window.__abyssPick = pickAt; // QA hook: lets headless checks verify raycast pic
 
 /* ============================== panel / sonar UI (phase-1 behaviour) ============================== */
 const EVO = ['Fading, sinking toward the trench','Drifter, holding its depth','Evolving, fins grown from sustained volume','Apex glow, tentacled, patterned, impossible to miss'];
+function evoText(stage){ return (EVO_TEXT[lang] || EVO_TEXT.en)[stage] || EVO_TEXT.en[stage]; }
 function openPanel(c){
   selected = c;
   document.getElementById('pSym').textContent = c.symbol + ' · SOLANA LONG TAIL';
   document.getElementById('pName').textContent = c.name;
-  document.getElementById('pEvo').textContent = 'Evolution stage ' + c.evolutionStage + ': ' + EVO[c.evolutionStage];
+  document.getElementById('pEvo').textContent = t('evoStage', { n: c.evolutionStage, desc: evoText(c.evolutionStage) });
   document.getElementById('pPrice').textContent = fmtP(c.price);
   document.getElementById('pRank').textContent = c.rank ? '#'+c.rank : 'n/a';
   const p24 = document.getElementById('p24'); p24.textContent = pct(c.change24); p24.className = (c.change24>=0?'up':'down');
@@ -717,15 +1265,18 @@ function openPanel(c){
   document.getElementById('pMcap').textContent = fmt$(c.mcap);
   document.getElementById('pScore').textContent = c.anomalyScore;
   document.getElementById('pReasons').innerHTML = c.anomalyReasons.map(r=>`<li>${r}</li>`).join('');
-  document.getElementById('pVolRatio').textContent = c.volumeRatio ? `24h volume vs its own 7d baseline: ${c.volumeRatio}x` : 'Baseline history not sampled for this creature yet';
+  document.getElementById('pVolRatio').textContent = c.volumeRatio ? t('volRatioLine', { r: c.volumeRatio }) : t('baseMissing');
   const dw = deathMap.get(c.id);
-  document.getElementById('pDeath').textContent = dw ? `Death Watch risk ${dw.deathScore} of 100, ${dw.deathWord}: ${dw.reason}` : '';
+  document.getElementById('pDeath').textContent = dw ? t('deathLine', { s: dw.deathScore, w: dw.deathWord, reason: dw.reason }) : '';
   const poolEl = document.getElementById('pPool');
   if (c.pool) {
     poolEl.style.display = 'block';
-    poolEl.innerHTML = `<b style="color:#fff">Top on chain pool</b> · ${c.pool.name}${c.pool.dex ? ' on ' + c.pool.dex : ''}<br>Liquidity <b style="color:#fff">${fmt$(c.pool.liquidityUsd)}</b> · 24h pool volume <b style="color:#fff">${fmt$(c.pool.volume24h)}</b><br><span class="gtAttr">On chain data provided by <img src="/brand/geckoterminal-lockup.svg" alt="GeckoTerminal" height="16"></span>`;
+    poolEl.innerHTML = `<b style="color:#fff">${t('poolTitle')}</b> · ${c.pool.name}${c.pool.dex ? ' on ' + c.pool.dex : ''}<br>${t('poolLiq')} <b style="color:#fff">${fmt$(c.pool.liquidityUsd)}</b> · ${t('poolVol')} <b style="color:#fff">${fmt$(c.pool.volume24h)}</b><br><span class="gtAttr">On chain data provided by <img src="/brand/geckoterminal-lockup.svg" alt="GeckoTerminal" height="16"></span>`;
   } else poolEl.style.display = 'none';
   renderTagBtn(c);
+  renderAlarmForm(c);
+  renderCmpBtn(c);
+  renderShareBtn(c);
   const ch = document.getElementById('chart'), g = ch.getContext('2d');
   g.clearRect(0,0,ch.width,ch.height);
   const pts = c.sparkline && c.sparkline.length>2 ? c.sparkline : [c.price*.97, c.price*.99, c.price*1.01, c.price];
@@ -734,9 +1285,10 @@ function openPanel(c){
   pts.forEach((v,i)=>{ const x = 14 + i*(ch.width-28)/(pts.length-1), y = ch.height-16 - ((v-mn)/rg)*(ch.height-32); i?g.lineTo(x,y):g.moveTo(x,y); });
   g.stroke();
   document.getElementById('panel').classList.add('open');
-  say(`“That's <b>${c.symbol}</b>. ${c.anomalyReasons[0]}. ${c.dying ? 'Careful, it is fading toward the trench.' : 'Stage '+c.evolutionStage+' of evolution down here.'}”`);
+  document.body.classList.add('panel-open');
+  sayKey('openPanel', { sym: c.symbol, reason: c.anomalyReasons[0], tail: c.dying ? t('panelDying') : t('panelStage', { stage: c.evolutionStage }) });
 }
-function closePanel(){ selected = null; document.getElementById('panel').classList.remove('open'); }
+function closePanel(){ selected = null; document.getElementById('panel').classList.remove('open'); document.body.classList.remove('panel-open'); }
 document.getElementById('panelClose').onclick = closePanel;
 let sonarHits = new Set();
 document.getElementById('sonarBtn').onclick = () => {
@@ -750,40 +1302,40 @@ document.getElementById('sonarBtn').onclick = () => {
   document.querySelectorAll('#contactsBody .row').forEach(el => el.onclick = () => {
     const c = rawCreatures.find(x => x.id === el.dataset.id); if (c) openPanel(c);
   });
-  document.querySelector('#contacts h3').textContent = "Rex's sonar contacts";
-  say(`“Sonar's back, and I hunt what it catches. <b>${hits.length} creatures</b> are lighting up in the dark, loudest is <b>${hits[0]?hits[0].symbol:''}</b> at anomaly ${hits[0]?hits[0].anomalyScore:''}. That's volume waking up before the surface notices. That's alpha.”`, 'rex');
+  document.querySelector('#contacts h3').textContent = t('contactsTitle');
+  sayKey('sonar', { n: hits.length, top: hits[0] ? hits[0].symbol : '', score: hits[0] ? hits[0].anomalyScore : '' }, 'rex');
 };
 
 /* ============================== phase 3: expedition, time machine, help ============================== */
 const tagged = new Set(JSON.parse(localStorage.getItem('abyss_tagged') || '[]'));
-function saveTagged(){ localStorage.setItem('abyss_tagged', JSON.stringify([...tagged])); document.getElementById('tagCount').textContent = tagged.size + ' tagged'; }
+function saveTagged(){ localStorage.setItem('abyss_tagged', JSON.stringify([...tagged])); document.getElementById('tagCount').textContent = t('tagged', { n: tagged.size }); }
 function renderTagBtn(c){
   const b = document.getElementById('tagBtn');
   const on = tagged.has(c.id);
   b.classList.toggle('on', on);
-  b.textContent = on ? '★ Tagged · in your Expedition (tap to untag)' : '☆ Tag to follow · Expedition';
+  b.textContent = on ? t('tagOn') : t('tagOff');
   b.onclick = () => { tagged.has(c.id) ? tagged.delete(c.id) : tagged.add(c.id); saveTagged(); renderTagBtn(c); renderJournal(); };
 }
 saveTagged();
 function storyFor(c){
   const bits = [];
-  bits.push(`Price is ${fmtP(c.price)}, ${pct(c.change24)} in the last 24h and ${pct(c.change7)} across the week, so the week ${c.change7 >= 0 ? 'has been kind to it' : 'has not been kind to it'}.`);
+  bits.push(t('storyPrice', { price: fmtP(c.price), ch24: pct(c.change24), ch7: pct(c.change7), week: c.change7 >= 0 ? t('storyWeekKind') : t('storyWeekCruel') }));
   if (c.volDays && c.volDays.length > 2) {
     const first = c.volDays[0].ratio, last = c.volDays[c.volDays.length - 1].ratio;
-    bits.push(last > first * 1.25 ? `Its volume woke up through the week, from ${first}x to ${last}x of its own baseline. The glow you see is earned.` : last < first * 0.7 ? `Its volume thinned out, from ${first}x down to ${last}x of baseline. The light is going out of this one.` : `Its volume held steady around ${last}x of baseline all week. A quiet, patient swimmer.`);
-  } else if (c.volumeRatio) bits.push(`Volume is running at ${c.volumeRatio}x its own 7 day baseline.`);
-  bits.push(`Evolution stage ${c.evolutionStage} of 3: ${['fading, barely holding the water', 'a drifter, holding its depth', 'evolved, fins grown from sustained volume', 'apex glow, tentacled and impossible to miss'][c.evolutionStage]}.`);
-  if (c.dying) bits.push(`⚠ It is sinking. If the volume does not come back, the trench takes it, another fossil for the collection.`);
-  if (c.pool) bits.push(`On chain, its top pool (${c.pool.name}) holds ${fmt$(c.pool.liquidityUsd)} of liquidity.`);
+    bits.push(last > first * 1.25 ? t('storyVolUp', { first, last }) : last < first * 0.7 ? t('storyVolDown', { first, last }) : t('storyVolSteady', { last }));
+  } else if (c.volumeRatio) bits.push(t('storyVolRatio', { r: c.volumeRatio }));
+  bits.push(t('storyStage', { stage: c.evolutionStage, desc: evoText(c.evolutionStage) }));
+  if (c.dying) bits.push(t('storyDying'));
+  if (c.pool) bits.push(t('storyPool', { name: c.pool.name, liq: fmt$(c.pool.liquidityUsd) }));
   return bits.join(' ');
 }
 function renderJournal(){
   const body = document.getElementById('journalBody');
   const list = [...tagged].map(id => rawCreatures.find(c => c.id === id) || rawTrench.find(c => c.id === id)).filter(Boolean);
-  if (!list.length) { body.innerHTML = '<div class="empty">No creatures tagged yet. Click a creature, then press “Tag to follow”.</div>'; return; }
-  body.innerHTML = list.map(c => `<div class="entry"><b>${c.symbol}</b> · ${c.name} ${c.fossil ? '· ☠ fossil in the trench' : ''}<p>“${storyFor(c)}”</p></div>`).join('');
+  if (!list.length) { body.innerHTML = `<div class="empty">${t('journalEmpty')}</div>`; return; }
+  body.innerHTML = list.map(c => `<div class="entry"><b>${c.symbol}</b> · ${c.name} ${c.fossil ? '· ☠ ' + t('journalFossil') : ''}<p>“${storyFor(c)}”</p></div>`).join('');
 }
-document.getElementById('journalBtn').onclick = () => { renderJournal(); document.getElementById('screener').classList.remove('open'); document.getElementById('journal').classList.add('open'); };
+document.getElementById('journalBtn').onclick = () => { renderJournal(); closeLeftPanels(); document.getElementById('journal').classList.add('open'); };
 document.getElementById('journalClose').onclick = () => document.getElementById('journal').classList.remove('open');
 
 /* ============================== death watch ============================== */
@@ -793,24 +1345,23 @@ async function loadDeathWatch(){
     const d = await (await fetch('/api/deathwatch')).json();
     deathMap = new Map(d.top.map(r => [r.id, r]));
     const body = document.getElementById('dwBody');
-    if (!d.top.length) { body.innerHTML = '<div class="empty">No creature shows a real warning sign right now.</div>'; }
+    if (!d.top.length) { body.innerHTML = `<div class="empty">${t('deathEmpty')}</div>`; }
     else body.innerHTML = d.top.map((r, i) => `
       <div class="dwRow" data-id="${r.id}">
         <div class="top"><b>${i + 1}. ${r.symbol}</b><span><span class="dwScore">${r.deathScore}</span> <span class="dwWord">${r.deathWord}</span></span></div>
         <div class="dwBar"><i style="width:${r.deathScore}%"></i></div>
         <div class="dwWhy">${r.reason}</div>
-        <div class="dwTag">${r.signal === 'full' ? 'Full 7 day history' : 'Early warning · snapshot only'} · ${r.name}</div>
+        <div class="dwTag">${r.signal === 'full' ? t('fullHistory') : t('earlyWarning')} · ${r.name}</div>
       </div>`).join('');
     document.getElementById('dwFoot').innerHTML =
-      `${d.count} creatures watched · ${d.fossilsAlready} already fossils in the trench · ${d.coverage.full} with full 7 day history<br>` +
-      `Checked ${new Date(d.fetchedAt).toLocaleTimeString()} · ${d.source === 'live' ? 'Live data' : 'SAMPLE DATA'} · Price data by CoinGecko`;
+      t('dwFoot', { count: d.count, fossils: d.fossilsAlready, full: d.coverage.full, time: new Date(d.fetchedAt).toLocaleTimeString(), source: d.source === 'live' ? t('liveData') : t('sampleData') });
     document.querySelectorAll('#dwBody .dwRow').forEach(el => el.onclick = () => {
       const c = rawCreatures.find(x => x.id === el.dataset.id) || rawTrench.find(x => x.id === el.dataset.id);
       if (c) { document.getElementById('deathwatch').classList.remove('open'); openPanel(c); }
     });
-  } catch { document.getElementById('dwBody').innerHTML = '<div class="empty">Death Watch could not load right now. Try again in a moment.</div>'; }
+  } catch { document.getElementById('dwBody').innerHTML = `<div class="empty">${t('deathLoadFail')}</div>`; }
 }
-document.getElementById('deathBtn').onclick = () => { loadDeathWatch(); document.getElementById('screener').classList.remove('open'); document.getElementById('deathwatch').classList.add('open'); };
+document.getElementById('deathBtn').onclick = () => { loadDeathWatch(); closeLeftPanels(); document.getElementById('deathwatch').classList.add('open'); };
 document.getElementById('deathClose').onclick = () => document.getElementById('deathwatch').classList.remove('open');
 
 /* ============================== screener ============================== */
@@ -916,25 +1467,26 @@ function scReason(c){
 }
 function scSummary(list){
   const n = list.length;
-  if (!n) return 'The net came back empty. Loosen one filter and cast again.';
+  if (!n) return t('scEmptyNet');
   const top = list[0];
   const alive = list.filter(c => !c.fossil);
   const rising = alive.filter(c => (c.change24 || 0) >= 0).length;
   const falling = alive.filter(c => (c.change24 || 0) < 0).length;
   const fossils = list.filter(c => c.fossil).length;
-  const head = top.fossil ? `most volume left is ${top.symbol} with ${fmt$(top.volume)} of 24h volume`
-    : scState.sort === 'volume' ? `biggest volume is ${top.symbol} with ${fmt$(top.volume)} in 24h`
-    : scState.sort === 'mcap' ? `biggest is ${top.symbol} at ${fmt$(top.mcap)} market cap`
-    : scState.sort === 'death' ? `closest to death is ${top.symbol} at risk ${top.fossil ? 'n/a' : deathScoreFor(top, scMedRatio).score} of 100`
-    : scState.sort === 'change' ? `sharpest move is ${top.symbol} at ${pct(top.change24)} in 24h`
-    : `brightest is ${top.symbol} at anomaly ${top.anomalyScore}`;
+  let head;
+  if (top.fossil) head = t('scHeadFossil', { sym: top.symbol, vol: fmt$(top.volume) });
+  else if (scState.sort === 'volume') head = t('scHeadVolume', { sym: top.symbol, vol: fmt$(top.volume) });
+  else if (scState.sort === 'mcap') head = t('scHeadMcap', { sym: top.symbol, mcap: fmt$(top.mcap) });
+  else if (scState.sort === 'death') head = t('scHeadDeath', { sym: top.symbol, score: deathScoreFor(top, scMedRatio).score });
+  else if (scState.sort === 'change') head = t('scHeadChange', { sym: top.symbol, ch: pct(top.change24) });
+  else head = t('scHeadAnomaly', { sym: top.symbol, score: top.anomalyScore });
   const echo = [];
-  if (scState.mcapMax !== '') echo.push(`all under ${fmt$(parseFloat(scState.mcapMax))} market cap`);
-  if (scState.mcapMin !== '') echo.push(`all above ${fmt$(parseFloat(scState.mcapMin))} market cap`);
-  if (scState.zone !== 'any') echo.push(`all in ${scState.zone}`);
-  if (scState.anom !== '') echo.push(`all at ${scState.anom}x their own baseline or brighter`);
-  if (scState.death !== 'any') echo.push(`all at ${scState.death} risk or higher`);
-  let s = `${n} creature${n === 1 ? '' : 's'} match. ${head.charAt(0).toUpperCase() + head.slice(1)}, ${rising} rising and ${falling} falling${fossils ? `, ${fossils} already fossils in the trench` : ''}.`;
+  if (scState.mcapMax !== '') echo.push(t('scEchoMcapMax', { v: fmt$(parseFloat(scState.mcapMax)) }));
+  if (scState.mcapMin !== '') echo.push(t('scEchoMcapMin', { v: fmt$(parseFloat(scState.mcapMin)) }));
+  if (scState.zone !== 'any') echo.push(t('scEchoZone', { z: zoneName(scState.zone) }));
+  if (scState.anom !== '') echo.push(t('scEchoAnom', { v: scState.anom }));
+  if (scState.death !== 'any') echo.push(t('scEchoDeath', { v: t('scDeath' + scState.death.charAt(0).toUpperCase() + scState.death.slice(1)) }));
+  let s = t('scSum', { n, head, rising, falling, fossils: fossils ? t('scSumFossils', { n: fossils }) : '' });
   if (echo.length) s += ' ' + echo.join(', ').replace(/^./, ch => ch.toUpperCase()) + '.';
   return s;
 }
@@ -976,7 +1528,8 @@ function scEncode(){
 }
 function scSyncHash(){
   const q = scEncode();
-  history.replaceState(null, '', location.pathname + location.search + (q ? '#screener=' + q : ''));
+  const keep = location.hash && !location.hash.startsWith('#screener=') ? location.hash : '';
+  history.replaceState(null, '', location.pathname + location.search + (q ? '#screener=' + q : keep));
 }
 function scFromHash(){
   const m = location.hash.match(/#screener=(.+)$/);
@@ -999,7 +1552,7 @@ function renderScreener(narrate){
   const list = scPool().filter(scFilter).sort(scSort);
   scMatchIds = new Set(list.map(c => c.id));
   scLabelIds = new Set(list.slice(0, 8).map(c => c.id));
-  document.getElementById('scCount').textContent = `Today's catch · ${list.length} creature${list.length === 1 ? '' : 's'} netted`;
+  document.getElementById('scCount').textContent = t('scCount', { n: list.length });
   const summary = scSummary(list);
   document.getElementById('scSummary').textContent = summary;
   const shown = list.slice(0, 40);
@@ -1010,8 +1563,8 @@ function renderScreener(narrate){
       <div class="scMeta">Mcap ${fmt$(c.mcap)} · Vol ${fmt$(c.volume)} · Anomaly ${c.anomalyScore} · Risk ${d ? d.score + ' ' + d.word : 'n/a'}</div>
       <div class="scWhy">${scReason(c)}</div>
     </div>`;
-  }).join('') + (list.length > 40 ? `<div class="scMore">Showing 40 of ${list.length} in the net. Narrow a filter to see the rest.</div>` : '')
-    : '<div class="empty">The net came back empty. Loosen one filter and cast again.</div>';
+  }).join('') + (list.length > 40 ? `<div class="scMore">${t('scMore', { n: list.length })}</div>` : '')
+    : `<div class="empty">${t('scEmptyNet')}</div>`;
   document.querySelectorAll('#scBody .scRow').forEach(el => el.onclick = () => {
     const c = scPool().find(x => x.id === el.dataset.id);
     if (c) { document.getElementById('screener').classList.remove('open'); openPanel(c); }
@@ -1040,7 +1593,7 @@ function scInit(){
   document.getElementById('scCopy').onclick = async () => {
     scSyncHash();
     const btn = document.getElementById('scCopy');
-    const done = () => { const old = btn.textContent; btn.textContent = '✓ LINK COPIED. SHARE IT ANYWHERE.'; setTimeout(() => btn.textContent = old, 2200); };
+    const done = () => { const old = btn.textContent; btn.textContent = t('scCopied'); setTimeout(() => btn.textContent = old, 2200); };
     try { await navigator.clipboard.writeText(location.href); done(); }
     catch {
       const ta = document.createElement('textarea'); ta.value = location.href;
@@ -1053,8 +1606,7 @@ function scInit(){
   else renderScreener(false);
 }
 document.getElementById('screenerBtn').onclick = () => {
-  document.getElementById('deathwatch').classList.remove('open');
-  document.getElementById('journal').classList.remove('open');
+  closeLeftPanels();
   document.getElementById('screener').classList.add('open');
   renderScreener(true);
 };
@@ -1078,6 +1630,9 @@ async function loadHistory(){
     slider.max = historyDays.length - 1; slider.value = historyDays.length - 1;
     for (const c of [...rawCreatures, ...rawTrench]) liveState.set(c.id, { anomalyScore: c.anomalyScore, volumeRatio: c.volumeRatio, evolutionStage: c.evolutionStage, dying: c.dying, price: c.price });
     setTmLabel(historyDays.length - 1);
+    arrivalsData = computeArrivals();
+    if (arrivalsData && !arrivalsData.oneSnap) document.getElementById('arrivalsCount').textContent = arrivalsData.list.length ? arrivalsData.list.length : '';
+    if (document.getElementById('arrivals').classList.contains('open')) renderArrivals();
   } catch { document.getElementById('tmLabel').textContent = 'History unavailable'; }
 }
 function setTmLabel(idx){
@@ -1097,16 +1652,432 @@ function applyDay(idx){
     rec.data.evolutionStage = st.evolutionStage; rec.data.dying = st.dying; rec.data.price = st.price;
     rec.glow = st.anomalyScore / 100;
   }
-  if (idx === historyDays.length - 1) say(`“Back to today. The ocean is exactly as the live CoinGecko data left it.”`);
-  else say(`“The Fossil Time Machine is showing <b>${day.date}</b>: ${day.kind === 'backfill' ? 'reconstructed from each creature’s real 7 day CoinGecko series, not a saved snapshot' : 'a real snapshot saved by the observatory'}. Glow and scores are replayed for that day; the creatures' shapes keep today's evolution.”`);
+  if (idx === historyDays.length - 1) sayKey('tmTodaySay');
+  else sayKey('tmPastSay', { date: day.date, desc: day.kind === 'backfill' ? t('tmBackfillDesc') : t('tmSnapshotDesc') });
 }
 document.getElementById('tmSlider').addEventListener('input', e => { if (historyDays) applyDay(+e.target.value); });
 
 /* help overlay */
 const helpEl = document.getElementById('help');
 document.getElementById('helpBtn').onclick = () => helpEl.classList.add('open');
-document.getElementById('helpGo').onclick = () => { helpEl.classList.remove('open'); localStorage.setItem('abyss_seen_help', '1'); };
-if (!localStorage.getItem('abyss_seen_help')) helpEl.classList.add('open');
+helpEl.addEventListener('click', e => { if (e.target && e.target.id === 'helpGo') { helpEl.classList.remove('open'); localStorage.setItem('abyss_seen_help', '1'); } });
+if (!localStorage.getItem('abyss_seen_help') && !/#(creature|expedition)=/.test(location.hash)) helpEl.classList.add('open');
+
+/* ============================== search + camera focus ============================== */
+let panX = 0, panTargetX = null;
+function focusCreature(c){
+  const rec = creatures3d.find(r => r.data.id === c.id);
+  if (rec) {
+    const span = Math.max(maxLog - minLog, .001);
+    const depthF = 1 - (Math.log10(Math.max(c.mcap, 1)) - minLog) / span;
+    targetDive = clamp(.05 + depthF * .8, 0, 1);
+    panTargetX = rec.base.x * .55;
+    rec.flash = 1;
+  } else {
+    targetDive = 1;
+    panTargetX = 0;
+  }
+}
+function searchPool(){ return [...rawCreatures, ...rawTrench]; }
+const searchInput = document.getElementById('searchInput');
+const searchResults = document.getElementById('searchResults');
+function renderSearch(){
+  const q = searchInput.value.trim().toLowerCase();
+  if (!q) { searchResults.classList.remove('open'); searchResults.innerHTML = ''; return; }
+  const hits = searchPool().filter(c => c.symbol.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)).slice(0, 8);
+  if (!hits.length) {
+    searchResults.innerHTML = `<div class="empty">${t('searchNoMatch', { q: searchInput.value.trim() })}</div>`;
+    searchResults.classList.add('open');
+    return;
+  }
+  searchResults.innerHTML = hits.map(c => `<div class="sRow" data-id="${c.id}"><span><b>${c.symbol}</b> <span class="sMeta">${c.name} · ${fmt$(c.mcap)}</span></span><button class="sCmp" data-cmp="${c.id}" title="compare">⇄</button></div>`).join('');
+  searchResults.classList.add('open');
+  searchResults.querySelectorAll('.sRow').forEach(el => el.onclick = (e) => {
+    if (e.target.classList.contains('sCmp')) return;
+    const c = searchPool().find(x => x.id === el.dataset.id);
+    if (c) { closeSearch(); focusCreature(c); openPanel(c); sayKey('searchJump', { sym: c.symbol }); }
+  });
+  searchResults.querySelectorAll('.sCmp').forEach(b => b.onclick = (e) => {
+    e.stopPropagation();
+    const c = searchPool().find(x => x.id === b.dataset.cmp);
+    if (c) setCompareSide(c);
+  });
+}
+function closeSearch(){ searchResults.classList.remove('open'); searchResults.innerHTML = ''; }
+searchInput.addEventListener('input', renderSearch);
+searchInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { const first = searchResults.querySelector('.sRow'); if (first) first.click(); }
+  if (e.key === 'Escape') { searchInput.value = ''; closeSearch(); searchInput.blur(); }
+});
+document.addEventListener('click', e => { if (!document.getElementById('searchBox').contains(e.target)) closeSearch(); });
+addEventListener('keydown', e => {
+  if (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); searchInput.focus(); }
+});
+
+/* ============================== alarms ============================== */
+let alarms = [];
+try { alarms = JSON.parse(localStorage.getItem('abyss_alarms') || '[]'); } catch { alarms = []; }
+function saveAlarms(){ localStorage.setItem('abyss_alarms', JSON.stringify(alarms)); renderAlarms(); }
+function alarmCondText(a){
+  if (a.type === 'priceAbove') return t('alarmCondAbove', { val: fmtP(a.value) });
+  if (a.type === 'priceBelow') return t('alarmCondBelow', { val: fmtP(a.value) });
+  return t('alarmCondAnom', { val: a.value });
+}
+function alarmCrossed(a, c){
+  if (!c) return false;
+  if (a.type === 'priceAbove') return c.price != null && c.price >= a.value;
+  if (a.type === 'priceBelow') return c.price != null && c.price <= a.value;
+  return (c.anomalyScore || 0) >= a.value;
+}
+function checkAlarms(){
+  let fired = false;
+  for (const a of alarms) {
+    if (a.firedAt) continue;
+    const c = searchPool().find(x => x.id === a.cid);
+    if (alarmCrossed(a, c)) {
+      a.firedAt = new Date().toISOString();
+      fired = true;
+      const rec = creatures3d.find(r => r.data.id === a.cid);
+      if (rec) rec.flash = 1;
+      sayKey('alarmFiredSay', { sym: a.symbol, cond: alarmCondText(a), val: a.type === 'anomAbove' ? a.value : fmtP(a.value), time: new Date(a.firedAt).toLocaleTimeString() });
+    }
+  }
+  if (fired) saveAlarms();
+}
+function renderAlarms(){
+  const body = document.getElementById('alarmsBody');
+  const watching = alarms.filter(a => !a.firedAt).length;
+  document.getElementById('alarmCount').textContent = watching ? watching : '';
+  if (!alarms.length) { body.innerHTML = `<div class="empty">${t('alarmsEmpty')}</div>`; return; }
+  body.innerHTML = alarms.map(a => `
+    <div class="lRow ${a.firedAt ? 'fired' : ''}" data-id="${a.id}">
+      <div class="top"><b>${a.symbol}</b><span class="st">${a.firedAt ? t('alarmFired', { time: new Date(a.firedAt).toLocaleTimeString() }) : t('alarmWatching')}</span></div>
+      <div class="why">${alarmCondText(a)}</div>
+      <div class="meta">${t('alarmNote')}</div>
+      <button class="del" data-del="${a.id}">${t('alarmDelete')}</button>
+    </div>`).join('');
+  body.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    alarms = alarms.filter(a => String(a.id) !== b.dataset.del);
+    saveAlarms();
+  });
+  body.querySelectorAll('.lRow').forEach(el => el.onclick = (e) => {
+    if (e.target.classList.contains('del')) return;
+    const a = alarms.find(x => String(x.id) === el.dataset.id);
+    const c = a && searchPool().find(x => x.id === a.cid);
+    if (c) { document.getElementById('alarms').classList.remove('open'); focusCreature(c); openPanel(c); }
+  });
+}
+function renderAlarmForm(c){
+  document.querySelector('#alarmBox h4').textContent = t('alarmTitle') + ' · ' + c.symbol;
+}
+document.getElementById('alAdd').onclick = () => {
+  if (!selected) return;
+  const type = document.getElementById('alType').value;
+  const v = parseFloat(document.getElementById('alValue').value);
+  const btn = document.getElementById('alAdd');
+  if (!isFinite(v) || v < 0 || (type === 'anomAbove' && v > 100)) { btn.textContent = '✕'; setTimeout(() => btn.textContent = t('alarmAdd'), 1200); return; }
+  alarms.push({ id: Date.now() + '' + Math.floor(Math.random() * 999), cid: selected.id, symbol: selected.symbol, type, value: v, createdAt: new Date().toISOString(), firedAt: null });
+  saveAlarms();
+  checkAlarms();
+  const old = btn.textContent;
+  btn.textContent = '✓';
+  setTimeout(() => btn.textContent = t('alarmAdd'), 1500);
+  document.getElementById('alValue').value = '';
+};
+async function refreshOcean(){
+  try {
+    const data = await (await fetch('/api/ocean')).json();
+    if (!data.creatures) return;
+    const byId = new Map([...(data.creatures || []), ...(data.trench || [])].map(c => [c.id, c]));
+    for (const c of [...rawCreatures, ...rawTrench]) {
+      const n = byId.get(c.id);
+      if (n) Object.assign(c, n);
+    }
+    for (const [id, st] of liveState) {
+      const c = byId.get(id);
+      if (c) liveState.set(id, { anomalyScore: c.anomalyScore, volumeRatio: c.volumeRatio, evolutionStage: c.evolutionStage, dying: c.dying, price: c.price });
+    }
+    const bright = [...rawCreatures].sort((a, b) => b.anomalyScore - a.anomalyScore)[0];
+    document.getElementById('stBright').textContent = bright ? bright.symbol + ' · ' + bright.anomalyScore : 'n/a';
+    checkAlarms();
+    loadDeathWatch();
+  } catch { /* keep the old numbers, try again next cycle */ }
+}
+setInterval(refreshOcean, 5 * 60 * 1000);
+document.getElementById('alarmsBtn').onclick = () => { closeLeftPanels(); renderAlarms(); document.getElementById('alarms').classList.add('open'); };
+document.getElementById('alarmsClose').onclick = () => document.getElementById('alarms').classList.remove('open');
+
+/* ============================== compare ============================== */
+let compareA = null, compareB = null;
+function deathRiskOf(c){
+  if (c.fossil) return { score: 100, word: t('trackDied') };
+  const d = deathScoreFor(c, scMedRatio);
+  return { score: d.score, word: d.word };
+}
+function setCompareSide(c){
+  if (!compareA) { compareA = c; renderCmpBtn(selected); sayKey('cmpSetA', { sym: c.symbol }); return; }
+  if (compareA.id === c.id) { compareA = null; compareB = null; renderCmpBtn(selected); sayKey('cmpCleared'); return; }
+  compareB = c;
+  renderCmpBtn(selected);
+  sayKey('cmpSetB', { a: compareA.symbol, b: compareB.symbol });
+  openCompare();
+}
+function renderCmpBtn(c){
+  const b = document.getElementById('cmpBtn');
+  if (!c) { b.textContent = t('cmpBtn'); b.classList.remove('on'); return; }
+  if (compareA && compareA.id === c.id) { b.textContent = t('cmpIsA'); b.classList.add('on'); }
+  else if (compareB && compareB.id === c.id) { b.textContent = t('cmpIsB'); b.classList.add('on'); }
+  else { b.textContent = t('cmpBtn'); b.classList.remove('on'); }
+}
+document.getElementById('cmpBtn').onclick = () => { if (selected) setCompareSide(selected); };
+function drawMini(canvas, c){
+  if (!canvas) return;
+  const g = canvas.getContext('2d');
+  g.clearRect(0, 0, canvas.width, canvas.height);
+  const pts = c.sparkline && c.sparkline.length > 2 ? c.sparkline : [c.price * .97, c.price * .99, c.price * 1.01, c.price];
+  const mn = Math.min(...pts), mx = Math.max(...pts), rg = (mx - mn) || 1;
+  g.strokeStyle = (c.change24 >= 0) ? '#00e887' : '#ff5d7a'; g.lineWidth = 3; g.beginPath();
+  pts.forEach((v, i) => { const x = 8 + i * (canvas.width - 16) / (pts.length - 1), y = canvas.height - 10 - ((v - mn) / rg) * (canvas.height - 20); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+  g.stroke();
+}
+function cmpCol(c, tag){
+  const d = deathRiskOf(c);
+  const rows = [
+    [t('panelPrice'), fmtP(c.price)],
+    [t('panelRank'), c.rank ? '#' + c.rank : 'n/a'],
+    [t('panel24'), pct(c.change24)],
+    [t('panel7'), pct(c.change7)],
+    [t('panelVol'), fmt$(c.volume)],
+    [t('panelMcap'), fmt$(c.mcap)],
+    [t('anomTitle'), String(c.anomalyScore)],
+    [t('scDeath'), d.score + ' ' + d.word],
+    [t('evoLabel'), c.evolutionStage + ' · ' + evoText(c.evolutionStage)],
+  ];
+  return `<div class="col" data-id="${c.id}">
+    <div class="sym">${tag} · SOLANA LONG TAIL</div>
+    <h3>${c.symbol}</h3>
+    <div style="font-size:12.5px;color:var(--dim)">${c.name}${c.fossil ? ' · ☠ ' + t('journalFossil') : ''}</div>
+    <table>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>
+    <canvas class="mini" id="mini${tag}" width="640" height="128"></canvas>
+  </div>`;
+}
+function cmpVerdict(a, b){
+  const da = deathRiskOf(a), db = deathRiskOf(b);
+  const glow = a.anomalyScore === b.anomalyScore ? t('compareVerdictTieGlow', { s: a.anomalyScore })
+    : a.anomalyScore > b.anomalyScore ? t('compareVerdictGlow', { a: a.symbol, sa: a.anomalyScore, b: b.symbol, sb: b.anomalyScore })
+    : t('compareVerdictGlow', { a: b.symbol, sa: b.anomalyScore, b: a.symbol, sb: a.anomalyScore });
+  let death;
+  if (da.score === db.score) death = t('compareVerdictTieDeath', { s: da.score });
+  else if (da.score > db.score) death = t('compareVerdictDeath', { a: a.symbol, sa: da.score, b: b.symbol, sb: db.score });
+  else death = t('compareVerdictDeath', { a: b.symbol, sa: db.score, b: a.symbol, sb: da.score });
+  return t('compareVerdict', { glow, death });
+}
+function renderCompare(){
+  const body = document.getElementById('compareBody');
+  if (!compareA || !compareB) { body.innerHTML = `<div style="font-size:13px;color:var(--dim);line-height:1.6">${t('compareEmpty')}</div>`; return; }
+  body.innerHTML = `<div class="cols">${cmpCol(compareA, 'A')}${cmpCol(compareB, 'B')}</div><div class="verdict">${cmpVerdict(compareA, compareB)}</div>`;
+  drawMini(document.getElementById('miniA'), compareA);
+  drawMini(document.getElementById('miniB'), compareB);
+  body.querySelectorAll('.col').forEach(el => el.onclick = () => {
+    const c = el.dataset.id === compareA.id ? compareA : compareB;
+    document.getElementById('compare').classList.remove('open');
+    focusCreature(c); openPanel(c);
+  });
+}
+function openCompare(){ renderCompare(); document.getElementById('compare').classList.add('open'); }
+document.getElementById('cmpSwap').onclick = () => { if (compareA && compareB) { const tmp = compareA; compareA = compareB; compareB = tmp; renderCompare(); } };
+document.getElementById('cmpClear').onclick = () => { compareA = null; compareB = null; renderCmpBtn(selected); renderCompare(); sayKey('cmpCleared'); };
+document.getElementById('cmpClose').onclick = () => document.getElementById('compare').classList.remove('open');
+
+/* ============================== track record ============================== */
+let trackData = null;
+const TR_OUTCOME = { died: 'trackDied', survived: 'trackSurvived', watching: 'trackWatching' };
+const TR_WHY = {
+  'too soon to call': 'trWhySoon',
+  'sunk to the trench as a fossil': 'trWhyFossil',
+  '24h volume fell under $5,000': 'trWhyVolume',
+  'volume recovered to its own baseline': 'trWhyRecovered',
+  'neither dead nor recovered yet': 'trWhyNeither',
+  'no later data': 'trWhyNoData',
+};
+async function loadTrackRecord(){
+  const body = document.getElementById('trackBody');
+  try {
+    const d = await (await fetch('/api/trackrecord')).json();
+    trackData = d;
+    renderTrackRecord();
+  } catch { body.innerHTML = `<div class="empty">${t('trackLoadFail')}</div>`; }
+}
+function renderTrackRecord(){
+  if (!trackData) return;
+  const d = trackData;
+  const body = document.getElementById('trackBody');
+  let html = '';
+  if (!d.called) html += `<div class="big">${t('trackNotEnough', { watching: d.watching })}</div>`;
+  else {
+    html += `<div class="big"><span>${d.wins}</span> / ${d.called} · ${Math.round(d.accuracy * 100)}%</div>`;
+    html += `<div style="font-size:12.5px;color:var(--dim)">${t('trackScore', { wins: d.wins, called: d.called, acc: Math.round(d.accuracy * 100) })}</div>`;
+  }
+  html += `<div style="font-size:12.5px;color:var(--dim);margin-top:6px">${d.wins} ${t('trackDied').toLowerCase()} · ${d.losses} ${t('trackSurvived').toLowerCase()} · ${d.watching} ${t('trackWatching').toLowerCase()}</div>`;
+  for (const day of [...d.days].reverse()) {
+    html += `<div class="dayHead">${day.date} · <span class="kind ${day.kind === 'backfill' ? 'bf' : ''}">${day.kind === 'backfill' ? 'BACKFILL' : 'SNAPSHOT'}</span></div>`;
+    for (const p of day.picks) {
+      const o = p.outcome;
+      const whyKey = TR_WHY[o.why];
+      html += `<div class="lRow" data-id="${p.id}">
+        <div class="top"><b>${p.symbol}</b><span><span class="score">${p.deathScore}</span> <span class="out ${o.verdict}">${t(TR_OUTCOME[o.verdict])}</span></span></div>
+        <div class="why">${p.name} · ${p.deathWord} · ${p.signal === 'full' ? t('fullHistory') : p.signal === 'reconstructed' ? t('trackReconstructed') : t('earlyWarning')}</div>
+        <div class="meta">${o.date ? t('trackJudged', { date: o.date, kind: o.kind === 'backfill' ? 'BACKFILL' : 'SNAPSHOT' }) + ' · ' + (whyKey ? t(whyKey) : o.why) : (whyKey ? t(whyKey) : o.why)}</div>
+      </div>`;
+    }
+  }
+  body.innerHTML = html || `<div class="empty">${t('trackEmpty')}</div>`;
+  body.querySelectorAll('.lRow').forEach(el => el.onclick = () => {
+    const c = searchPool().find(x => x.id === el.dataset.id);
+    if (c) { document.getElementById('trackrecord').classList.remove('open'); focusCreature(c); openPanel(c); }
+  });
+}
+document.getElementById('trackBtn').onclick = () => { closeLeftPanels(); loadTrackRecord(); document.getElementById('trackrecord').classList.add('open'); };
+document.getElementById('trackClose').onclick = () => document.getElementById('trackrecord').classList.remove('open');
+
+/* ============================== new arrivals ============================== */
+let arrivalsData = null;
+function computeArrivals(){
+  if (!historyDays) return null;
+  const snapDays = historyDays.filter(d => d.kind === 'snapshot');
+  if (snapDays.length < 2) return { oneSnap: true, list: [] };
+  const oldest = snapDays[0].date;
+  const today = snapDays[snapDays.length - 1].date;
+  const todayMs = new Date(today + 'T00:00:00Z').getTime();
+  const firstSeen = new Map();
+  for (const d of snapDays) {
+    for (const c of [...(d.creatures || []), ...(d.trench || [])]) {
+      if (!firstSeen.has(c.id)) firstSeen.set(c.id, d.date);
+    }
+  }
+  const list = [];
+  for (const c of searchPool()) {
+    const first = firstSeen.get(c.id);
+    if (!first || first === oldest) continue;
+    const days = Math.round((todayMs - new Date(first + 'T00:00:00Z').getTime()) / 864e5);
+    list.push({ c, first, days });
+  }
+  list.sort((a, b) => b.first.localeCompare(a.first) || (b.c.anomalyScore - a.c.anomalyScore));
+  return { oneSnap: false, list };
+}
+function renderArrivals(){
+  const body = document.getElementById('arrivalsBody');
+  if (!arrivalsData) { body.innerHTML = `<div class="empty">${t('arrivalsLoading')}</div>`; return; }
+  if (arrivalsData.oneSnap) { body.innerHTML = `<div class="empty">${t('arrivalsOneSnap')}</div>`; return; }
+  document.getElementById('arrivalsCount').textContent = arrivalsData.list.length ? arrivalsData.list.length : '';
+  if (!arrivalsData.list.length) { body.innerHTML = `<div class="empty">${t('arrivalsEmpty')}</div>`; return; }
+  body.innerHTML = arrivalsData.list.map(({ c, first, days }) => `
+    <div class="lRow" data-id="${c.id}">
+      <div class="top"><b>${c.symbol}${c.fossil ? ' · ☠' : ''}</b><span style="font-size:20px;font-weight:800;color:var(--accent)">${c.anomalyScore}</span></div>
+      <div class="why">${c.name}</div>
+      <div class="meta">${days === 0 ? t('arrivalsNew') : t('arrivalsSince', { date: first, n: days, s: days === 1 ? '' : 's' })} · ${t('arrivalsAnom', { score: c.anomalyScore })}</div>
+    </div>`).join('');
+  body.querySelectorAll('.lRow').forEach(el => el.onclick = () => {
+    const c = searchPool().find(x => x.id === el.dataset.id);
+    if (c) { document.getElementById('arrivals').classList.remove('open'); focusCreature(c); openPanel(c); }
+  });
+}
+document.getElementById('arrivalsBtn').onclick = () => { closeLeftPanels(); arrivalsData = computeArrivals(); renderArrivals(); document.getElementById('arrivals').classList.add('open'); };
+document.getElementById('arrivalsClose').onclick = () => document.getElementById('arrivals').classList.remove('open');
+function closeLeftPanels(){ ['screener', 'deathwatch', 'journal', 'alarms', 'trackrecord', 'arrivals'].forEach(id => document.getElementById(id).classList.remove('open')); }
+
+/* ============================== share links ============================== */
+function copyText(text, btn, doneKey){
+  const done = () => { const old = btn.textContent; btn.textContent = t(doneKey); setTimeout(() => btn.textContent = old, 2200); };
+  const fallback = () => {
+    const ta = document.createElement('textarea'); ta.value = text;
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch { /* leave the button as is */ }
+    ta.remove();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fallback);
+  else fallback();
+}
+function renderShareBtn(c){
+  const b = document.getElementById('shareBtn');
+  b.textContent = t('shareBtn');
+  b.onclick = () => { if (!c) return; copyText(location.origin + location.pathname + '#creature=' + encodeURIComponent(c.id), b, 'shareCopied'); };
+}
+document.getElementById('expCopy').onclick = () => {
+  const b = document.getElementById('expCopy');
+  if (!tagged.size) { const old = b.textContent; b.textContent = t('expEmpty'); setTimeout(() => b.textContent = old, 2200); return; }
+  copyText(location.origin + location.pathname + '#expedition=' + [...tagged].join(','), b, 'expCopied');
+};
+function parseShareHash(){
+  const h = location.hash;
+  let m = h.match(/#creature=([^&]+)/);
+  if (m) {
+    const c = searchPool().find(x => x.id === decodeURIComponent(m[1]));
+    if (c) { focusCreature(c); openPanel(c); return; }
+  }
+  m = h.match(/#expedition=([^&]+)/);
+  if (m) {
+    const ids = decodeURIComponent(m[1]).split(',').filter(Boolean);
+    let added = 0;
+    for (const id of ids) { if (searchPool().some(x => x.id === id) && !tagged.has(id)) { tagged.add(id); added++; } }
+    if (added) { saveTagged(); renderJournal(); }
+    document.getElementById('journal').classList.add('open');
+  }
+}
+
+/* ============================== lite mode ============================== */
+let liteOn = localStorage.getItem('abyss_lite') === '1';
+let staticBg = localStorage.getItem('abyss_staticbg') === '1';
+function renderLiteBtn(){
+  const b = document.getElementById('liteBtn');
+  b.textContent = liteOn ? t('liteOff') : t('liteOn');
+  b.classList.toggle('on', liteOn);
+  const s = document.getElementById('staticBtn');
+  s.style.display = liteOn ? '' : 'none';
+  s.textContent = staticBg ? t('staticOff') : t('staticOn');
+  s.classList.toggle('on', staticBg);
+}
+document.getElementById('liteBtn').onclick = () => {
+  liteOn = !liteOn;
+  localStorage.setItem('abyss_lite', liteOn ? '1' : '0');
+  renderLiteBtn();
+  sayKey(liteOn ? 'liteSayOn' : 'liteSayOff');
+};
+document.getElementById('staticBtn').onclick = () => {
+  staticBg = !staticBg;
+  localStorage.setItem('abyss_staticbg', staticBg ? '1' : '0');
+  renderLiteBtn();
+  sayKey(staticBg ? 'staticSayOn' : 'staticSayOff');
+};
+document.getElementById('langBtn').onclick = () => {
+  lang = lang === 'en' ? 'id' : 'en';
+  localStorage.setItem('abyss_lang', lang);
+  applyLang();
+};
+renderLiteBtn();
+renderAlarms();
+
+/* QA hooks for the eight new features */
+window.__abyssFeatures = {
+  get lang(){ return lang; },
+  setLang(l){ lang = l; localStorage.setItem('abyss_lang', lang); applyLang(); },
+  t,
+  search(q){ searchInput.value = q; renderSearch(); return [...searchResults.querySelectorAll('.sRow')].map(el => el.dataset.id); },
+  focusCreature, setCompareSide,
+  get compareA(){ return compareA; }, get compareB(){ return compareB; },
+  get alarms(){ return alarms; },
+  addAlarm(a){ alarms.push(a); saveAlarms(); checkAlarms(); },
+  checkAlarms, refreshOcean,
+  get lite(){ return liteOn; }, setLite(v){ liteOn = v; localStorage.setItem('abyss_lite', v ? '1' : '0'); renderLiteBtn(); },
+  get staticBg(){ return staticBg; },
+  get snowVisible(){ return snowLayers.map(l => l.visible); },
+  get rayOpacity(){ return rays.length ? rays[0].material.opacity : 0; },
+  computeArrivals,
+  get historyDays(){ return historyDays; },
+  get trackData(){ return trackData; },
+  loadTrackRecord,
+  parseShareHash,
+};
 
 /* ============================== animation ============================== */
 const bgTop = new THREE.Color('#0d4a6e'), bgBot = new THREE.Color('#01040a');
@@ -1123,20 +2094,27 @@ function animate(t){
   const time = t*.001;
   // dive easing + idle bob + pointer parallax
   diveFrac += (targetDive - diveFrac)*.055;
+  panX += ((panTargetX == null ? 0 : panTargetX) - panX)*.045;
   const targetCamY = yAt(diveFrac) + 9;
   camY += (targetCamY - camY)*.06;
-  camera.position.set(pointer.x*4.5, camY + Math.sin(time*.4)*1.1 - pointer.y*2.2, 34);
-  camera.lookAt(pointer.x*7, camY - lerp(8, 2.2, diveFrac) - pointer.y*3, -12);
+  camera.position.set(pointer.x*4.5 + panX, camY + Math.sin(time*.4)*1.1 - pointer.y*2.2, 34);
+  camera.lookAt(pointer.x*7 + panX*1.3, camY - lerp(8, 2.2, diveFrac) - pointer.y*3, -12);
   headlamp.position.copy(camera.position);
   // depth-driven atmosphere
   const f = diveFrac;
-  scene.background.copy(tmpC.copy(bgTop).lerp(bgBot, Math.pow(f,.8)));
-  scene.fog.color.copy(tmpC.copy(fogTop).lerp(fogBot, f));
-  scene.fog.density = lerp(.0038, .0105, f);
+  if (staticBg) {
+    scene.background.set('#04263e');
+    scene.fog.color.set('#020c1c');
+    scene.fog.density = .006;
+  } else {
+    scene.background.copy(tmpC.copy(bgTop).lerp(bgBot, Math.pow(f,.8)));
+    scene.fog.color.copy(tmpC.copy(fogTop).lerp(fogBot, f));
+    scene.fog.density = lerp(.0038, .0105, f);
+  }
   sun.intensity = lerp(1.5, .12, clamp(f*1.6,0,1));
   amb.intensity = lerp(.55, .3, f);
-  surfaceGlow.material.opacity = .85*(1-clamp((f-.05)*2.4,0,1));
-  for (const r of rays){ r.material.opacity = .16*(1-clamp((f-.02)*2.2,0,1)) * (0.8+0.2*Math.sin(time*.3+r.userData.ph)); }
+  surfaceGlow.material.opacity = (liteOn ? .3 : .85)*(1-clamp((f-.05)*2.4,0,1));
+  for (const r of rays){ r.material.opacity = (liteOn ? .05 : .16)*(1-clamp((f-.02)*2.2,0,1)) * (0.8+0.2*Math.sin(time*.3+r.userData.ph)); }
   // depth meter
   const metres = Math.round(f*MAX_METRES);
   if (metres !== lastM){ depthMEl.textContent = metres.toLocaleString()+' m'; lastM = metres; }
@@ -1176,8 +2154,12 @@ function animate(t){
     rec.label.material.opacity += ((showLabel?1:0) - rec.label.material.opacity)*.18;
     rec.label.visible = rec.label.material.opacity > .02;
   }
-  // marine snow — three depths, three speeds
-  for (const layer of snowLayers){
+  // marine snow — three depths, three speeds; lite mode keeps only the nearest layer
+  for (let li = 0; li < snowLayers.length; li++){
+    const layer = snowLayers[li];
+    layer.visible = !liteOn || li === 0;
+    if (!layer.visible) continue;
+    layer.material.opacity = liteOn ? .22 : .5;
     const pos = layer.geometry.attributes.position;
     const fall = layer.userData.speed*.045;
     for (let i=0;i<layer.userData.count;i++){
@@ -1240,6 +2222,8 @@ loadData().then(() => {
   loadHistory();
   loadDeathWatch();
   scInit();
+  parseShareHash();
+  applyLang();
   renderer.setAnimationLoop(animate);
 }).catch(e => { document.getElementById('loading').textContent = 'Failed to dive: ' + e.message; });
 </script>

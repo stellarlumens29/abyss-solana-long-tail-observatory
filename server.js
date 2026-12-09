@@ -275,6 +275,7 @@ async function getOcean() {
       }
       data = { source: "live", note: `CoinGecko Pro API, Solana ecosystem, ${stories.size} creatures enriched with 7d volume history, ${pools.size} with GeckoTerminal pool data`, fetchedAt: new Date().toISOString(), ...buildOcean(markets, stories, pools) };
       saveSnapshot(data);
+      saveDeathWatch(data);
     } catch (e) {
       data = { source: "sample", note: `Live API failed (${e.message}), sample data shown`, fetchedAt: new Date().toISOString(), ...sampleOcean() };
     }
@@ -295,6 +296,103 @@ function saveSnapshot(data) {
     const slim = (c) => ({ id: c.id, symbol: c.symbol, name: c.name, price: c.price, change24: c.change24, volume: c.volume, mcap: c.mcap, rank: c.rank, anomalyScore: c.anomalyScore, volumeRatio: c.volumeRatio, evolutionStage: c.evolutionStage, dying: c.dying, fossil: !!c.fossil });
     fs.writeFileSync(p, JSON.stringify({ date: day, kind: "snapshot", creatures: data.creatures.map(slim), trench: data.trench.map(slim) }));
   } catch { /* snapshots are best-effort */ }
+}
+// --- Death Watch Track Record: persist each day's real top 10, judge later ---
+const DW_DIR = path.join(ROOT, "data", "deathwatch");
+function saveDeathWatch(data) {
+  try {
+    if (data.source !== "live") return;
+    fs.mkdirSync(DW_DIR, { recursive: true });
+    const day = new Date().toISOString().slice(0, 10);
+    const p = path.join(DW_DIR, `${day}.json`);
+    if (fs.existsSync(p)) return; // one record per day
+    const dw = deathWatch(data);
+    fs.writeFileSync(p, JSON.stringify({ date: day, kind: "snapshot", top: dw.top.map((r) => ({ id: r.id, symbol: r.symbol, name: r.name, deathScore: r.deathScore, deathWord: r.deathWord, signal: r.signal })) }));
+  } catch { /* best effort */ }
+}
+// Reduced death score for a past day, from that day's saved snapshot fields
+// only. The snapshots store no volDays, no 7d change and no pool liquidity,
+// so those components are honestly absent here; the pick is labelled by the
+// day kind (snapshot or backfill), never presented as the full live score.
+function deathScoreFromDay(c, medRatio) {
+  let score = 0;
+  if (c.volumeRatio != null) {
+    const ratio = c.volumeRatio;
+    score += ratio >= 1 ? 5 : clamp(Math.round(10 + 15 * Math.log2(1 / Math.max(ratio, 0.02))), 0, 95);
+  } else {
+    const rel = ((c.volume || 0) / Math.max(c.mcap, 1)) / medRatio;
+    score += rel < 0.25 ? 40 : rel < 0.5 ? 25 : rel < 1 ? 10 : 5;
+  }
+  if (c.change24 != null) { if (c.change24 <= -15) score += 5; else if (c.change24 <= -8) score += 3; }
+  if (c.dying) score += 5;
+  return clamp(score, 0, 100);
+}
+// Judge one pick from later days only. Returns the verdict plus which later
+// day and kind the call rests on, so the panel can show its evidence.
+function judgeOutcome(pickId, pickDate, laterDays) {
+  const pickMs = new Date(pickDate + "T00:00:00Z").getTime();
+  for (let i = laterDays.length - 1; i >= 0; i--) {
+    const d = laterDays[i];
+    const all = [...(d.creatures || []), ...(d.trench || [])];
+    const c = all.find((x) => x.id === pickId);
+    if (!c) continue;
+    const daysAfter = Math.round((new Date(d.date + "T00:00:00Z").getTime() - pickMs) / 864e5);
+    if (daysAfter < 2) return { verdict: "watching", date: d.date, kind: d.kind, why: "too soon to call" };
+    if (c.fossil || (c.volume != null && c.volume < 5000)) return { verdict: "died", date: d.date, kind: d.kind, why: c.fossil ? "sunk to the trench as a fossil" : "24h volume fell under $5,000" };
+    if (c.volumeRatio != null && c.volumeRatio >= 1) return { verdict: "survived", date: d.date, kind: d.kind, why: "volume recovered to its own baseline" };
+    return { verdict: "watching", date: d.date, kind: d.kind, why: "neither dead nor recovered yet" };
+  }
+  return { verdict: "watching", date: null, kind: null, why: "no later data" };
+}
+async function getTrackRecord() {
+  const ocean = await getOcean();
+  const hist = await getHistory();
+  const days = hist.days;
+  const dwToday = ocean.source === "live" ? deathWatch(ocean) : null;
+  let persisted = {};
+  try {
+    for (const f of fs.readdirSync(DW_DIR).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))) {
+      persisted[f.slice(0, 10)] = JSON.parse(fs.readFileSync(path.join(DW_DIR, f), "utf8"));
+    }
+  } catch { /* no persisted picks yet */ }
+  const outDays = [];
+  for (let i = 0; i < days.length; i++) {
+    const d = days[i];
+    const isToday = i === days.length - 1;
+    let top, kind;
+    if (persisted[d.date]) { top = persisted[d.date].top; kind = "snapshot"; }
+    else if (isToday && dwToday) {
+      top = dwToday.top.map((r) => ({ id: r.id, symbol: r.symbol, name: r.name, deathScore: r.deathScore, deathWord: r.deathWord, signal: r.signal }));
+      kind = "snapshot";
+    } else {
+      const alive = (d.creatures || []).filter((c) => !c.fossil);
+      const ratios = alive.map((c) => (c.volume || 0) / Math.max(c.mcap, 1)).filter((r) => r > 0);
+      const med = median(ratios) || 0.01;
+      top = alive.map((c) => {
+        const s = deathScoreFromDay(c, med);
+        return { id: c.id, symbol: c.symbol, name: c.name, deathScore: s, deathWord: deathWord(s), signal: "reconstructed" };
+      }).sort((a, b) => b.deathScore - a.deathScore).slice(0, 10);
+      kind = d.kind;
+    }
+    const later = days.slice(i + 1);
+    outDays.push({
+      date: d.date, kind,
+      picks: top.map((p) => ({ ...p, pickKind: kind, outcome: judgeOutcome(p.id, d.date, later) })),
+    });
+  }
+  let wins = 0, losses = 0, watching = 0;
+  for (const day of outDays) for (const p of day.picks) {
+    if (p.outcome.verdict === "died") wins++;
+    else if (p.outcome.verdict === "survived") losses++;
+    else watching++;
+  }
+  const called = wins + losses;
+  return {
+    days: outDays,
+    wins, losses, watching, called,
+    accuracy: called ? +(wins / called).toFixed(2) : null,
+    note: "Each day's top 10 is the real Death Watch list where it was saved; past days without a saved list are rebuilt from that day's saved snapshot numbers and labelled by the day kind. Outcomes are judged from later days only: died means the creature sank to the trench as a fossil or its 24h volume fell under $5,000, survived means its volume recovered to its own baseline, and a pick needs a later day at least 2 days out before it can be called. Uncalled picks never count as wins.",
+  };
 }
 function listSnapshots() {
   try {
@@ -409,6 +507,11 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === "/api/history") {
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify(await getHistory()));
+    return;
+  }
+  if (url.pathname === "/api/trackrecord") {
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify(await getTrackRecord()));
     return;
   }
   if (url.pathname === "/report") {

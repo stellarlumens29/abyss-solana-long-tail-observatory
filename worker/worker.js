@@ -213,6 +213,81 @@ async function getHistory(ctx) {
   return { days, note: "On this deployed host, past days are reconstructed (backfill) from each creature's real 7 day CoinGecko price/volume series; the self hosted edition also persists real daily snapshots." };
 }
 
+// --- Death Watch Track Record (deployed host: no persisted files, so every
+// past day is rebuilt from the history series and labelled by the day kind;
+// only today's pick uses the full live Death Watch score) ---
+function deathScoreFromDay(c, medRatio) {
+  let score = 0;
+  if (c.volumeRatio != null) {
+    const ratio = c.volumeRatio;
+    score += ratio >= 1 ? 5 : clamp(Math.round(10 + 15 * Math.log2(1 / Math.max(ratio, 0.02))), 0, 95);
+  } else {
+    const rel = ((c.volume || 0) / Math.max(c.mcap, 1)) / medRatio;
+    score += rel < 0.25 ? 40 : rel < 0.5 ? 25 : rel < 1 ? 10 : 5;
+  }
+  if (c.change24 != null) { if (c.change24 <= -15) score += 5; else if (c.change24 <= -8) score += 3; }
+  if (c.dying) score += 5;
+  return clamp(score, 0, 100);
+}
+function judgeOutcome(pickId, pickDate, laterDays) {
+  const pickMs = new Date(pickDate + "T00:00:00Z").getTime();
+  for (let i = laterDays.length - 1; i >= 0; i--) {
+    const d = laterDays[i];
+    const all = [...(d.creatures || []), ...(d.trench || [])];
+    const c = all.find((x) => x.id === pickId);
+    if (!c) continue;
+    const daysAfter = Math.round((new Date(d.date + "T00:00:00Z").getTime() - pickMs) / 864e5);
+    if (daysAfter < 2) return { verdict: "watching", date: d.date, kind: d.kind, why: "too soon to call" };
+    if (c.fossil || (c.volume != null && c.volume < 5000)) return { verdict: "died", date: d.date, kind: d.kind, why: c.fossil ? "sunk to the trench as a fossil" : "24h volume fell under $5,000" };
+    if (c.volumeRatio != null && c.volumeRatio >= 1) return { verdict: "survived", date: d.date, kind: d.kind, why: "volume recovered to its own baseline" };
+    return { verdict: "watching", date: d.date, kind: d.kind, why: "neither dead nor recovered yet" };
+  }
+  return { verdict: "watching", date: null, kind: null, why: "no later data" };
+}
+async function getTrackRecord(ctx) {
+  const ocean = await getOcean(ctx);
+  const hist = await getHistory(ctx);
+  const days = hist.days;
+  const dwToday = ocean.source === "live" ? deathWatch(ocean) : null;
+  const outDays = [];
+  for (let i = 0; i < days.length; i++) {
+    const d = days[i];
+    const isToday = i === days.length - 1;
+    let top, kind;
+    if (isToday && dwToday) {
+      top = dwToday.top.map((r) => ({ id: r.id, symbol: r.symbol, name: r.name, deathScore: r.deathScore, deathWord: r.deathWord, signal: r.signal }));
+      kind = "snapshot";
+    } else {
+      const alive = (d.creatures || []).filter((c) => !c.fossil);
+      const ratios = alive.map((c) => (c.volume || 0) / Math.max(c.mcap, 1)).filter((r) => r > 0);
+      const med = median(ratios) || 0.01;
+      top = alive.map((c) => {
+        const s = deathScoreFromDay(c, med);
+        return { id: c.id, symbol: c.symbol, name: c.name, deathScore: s, deathWord: deathWord(s), signal: "reconstructed" };
+      }).sort((a, b) => b.deathScore - a.deathScore).slice(0, 10);
+      kind = d.kind;
+    }
+    const later = days.slice(i + 1);
+    outDays.push({
+      date: d.date, kind,
+      picks: top.map((p) => ({ ...p, pickKind: kind, outcome: judgeOutcome(p.id, d.date, later) })),
+    });
+  }
+  let wins = 0, losses = 0, watching = 0;
+  for (const day of outDays) for (const p of day.picks) {
+    if (p.outcome.verdict === "died") wins++;
+    else if (p.outcome.verdict === "survived") losses++;
+    else watching++;
+  }
+  const called = wins + losses;
+  return {
+    days: outDays,
+    wins, losses, watching, called,
+    accuracy: called ? +(wins / called).toFixed(2) : null,
+    note: "Each day's top 10 is the real Death Watch list where it was saved; past days without a saved list are rebuilt from that day's saved snapshot numbers and labelled by the day kind. Outcomes are judged from later days only: died means the creature sank to the trench as a fossil or its 24h volume fell under $5,000, survived means its volume recovered to its own baseline, and a pick needs a later day at least 2 days out before it can be called. Uncalled picks never count as wins.",
+  };
+}
+
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 const fmtUSD = (v) => v == null ? "n/a" : v >= 1e9 ? "$" + (v / 1e9).toFixed(2) + "B" : v >= 1e6 ? "$" + (v / 1e6).toFixed(2) + "M" : v >= 1e3 ? "$" + (v / 1e3).toFixed(1) + "K" : "$" + (+v).toFixed(2);
 function reportData(ocean) {
@@ -271,6 +346,7 @@ export default {
       if (url.pathname === "/api/ocean") return Response.json(await getOcean(ctx));
       if (url.pathname === "/api/deathwatch") return Response.json(deathWatch(await getOcean(ctx)));
       if (url.pathname === "/api/history") return Response.json(await getHistory(ctx));
+      if (url.pathname === "/api/trackrecord") return Response.json(await getTrackRecord(ctx));
       if (url.pathname === "/api/health") return Response.json({ ok: true, keyInstalled: API_KEY.length > 10 && !API_KEY.includes("__") });
       if (url.pathname === "/report") return new Response(reportHTML(await getOcean(ctx)), { headers: { "content-type": "text/html" } });
       if (url.pathname === "/report.svg") {
