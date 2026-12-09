@@ -1,0 +1,16 @@
+import puppeteer from "puppeteer-core";
+const browser = await puppeteer.launch({ executablePath: "/home/hatch/.cache/puppeteer/chrome/linux-157.0.8103.50/chrome-linux64/chrome", headless: "new", args: ["--no-sandbox","--disable-gpu-sandbox","--disable-dev-shm-usage","--use-angle=swiftshader","--window-size=1280,720"] });
+const page = await browser.newPage();
+await page.setViewport({ width: 1280, height: 720 });
+await page.goto("http://localhost:4173/", { waitUntil: "networkidle2", timeout: 120000 });
+await page.waitForFunction(() => document.getElementById("loading").style.display === "none", { timeout: 60000 });
+await page.click("#helpGo");
+await page.click("#screenerBtn");
+await new Promise(r => setTimeout(r, 600));
+await page.evaluate(() => { [...document.querySelectorAll("#scPresets button")].find(b => b.textContent === "Cheap but alive").click(); });
+await new Promise(r => setTimeout(r, 400));
+const box = await page.$eval(".scCheck input", el => { const r = el.getBoundingClientRect(); return { w: r.width, h: r.height, checked: el.checked }; });
+console.log("checkbox box:", JSON.stringify(box));
+await page.screenshot({ path: "/home/hatch/workspace/goals/abyss-coingecko-long-tail-hackathon-build/hidden_files/abyss-screener-panel.png" });
+await browser.close();
+console.log("DONE");
