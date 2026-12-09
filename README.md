@@ -3,11 +3,24 @@
 An entry for the CoinGecko API × Superteam **“Long Tail: Analytics, Data & Media”**
 hackathon (1–15 December 2026).
 
-**▶ Live app: <https://abyss-observatory.corner-grin.workers.dev>**
-(temporary Cloudflare deployment — see *Deployment* below; each redeploy mints a fresh workers.dev URL, so update this link after any redeploy)
-**Demo video:** in the submission package (`abyss-demo-video.mp4`, ~1 minute).
+**▶ Live app: <https://abyss-observatory.lead-chrysanthemum-7b6.workers.dev>**
+(permanent Cloudflare Worker deployment, claimed 9 Dec 2026 — see *Deployment* below)
+**Demo video (84 s):** posted on X as the build-in-public quote of the
+@coingecko_api announcement — link updated with the live post URL after
+the current repost lands; a YouTube (unlisted) link is added below once
+uploaded.
 **User guide (Bahasa Indonesia):** `cara-pakai-abyss.md` in the submission package,
 plus an in-app **? HOW TO USE** panel narrated by Gekko.
+
+Built entirely during the hackathon: every line of ABYSS was written
+2–9 Dec 2026, inside the 1–15 Dec window. Nothing predates the hackathon.
+
+## Screenshots
+
+![The ocean surface — creatures glowing at depth by market-cap rank](docs/screenshots/1-ocean-surface.png)
+![Death Watch — the ten creatures closest to becoming fossils, ranked from live numbers](docs/screenshots/2-death-watch.png)
+![Screener — cast a net and catch exactly the creatures you are hunting for](docs/screenshots/3-screener.png)
+![Death Watch track record — past picks judged DIED / SURVIVED / STILL WATCHING from later real snapshots](docs/screenshots/4-track-record.png)
 
 ## The concept
 
@@ -41,6 +54,23 @@ creature living at a depth set by its market-cap rank:
   as named narrator roles; no mascot artwork is redrawn or altered (see
   Attribution & brand compliance below). An earlier original diving-gecko
   key art was retired from the app and kept only as concept/poster art.
+- **Screener** — cast a net over all 120 creatures + 24 fossils with
+  filters (market cap, 24h volume, direction, volume anomaly, death risk,
+  ocean zone, hide-dying) and ten sea-named presets (Dawn Stirring, The
+  Last Flicker, Lanterns in the Dark, Minnows With Muscle, Bones in the
+  Trench, Rising Tide, The Undertow, Whale Lane, Sunlit Giants, The Slow
+  Sink). The catch lights up in 3D, the ranked catch list is shareable by
+  URL, and Gekko narrates the result. Zero extra API calls.
+- **Death Watch track record** — every day's top-10 death picks are
+  persisted and later judged from real snapshots as DIED / SURVIVED /
+  STILL WATCHING, with accuracy counted on called picks only.
+- **Search, alarms, compare, share links** — search any creature or fossil
+  and dive to it; set price/anomaly alarms that fire while the page is
+  open; compare two creatures side by side with a plain-language verdict;
+  copy a link to any creature or expedition and reopen the exact state.
+- **New arrivals, Lite mode, ID/EN toggle** — first-seen dates from real
+  snapshots only (honestly labelled); a performance Lite mode; full
+  Indonesian/English interface toggle.
 
 ### Phase 2 — the 2.5D rebuild (done)
 
@@ -127,6 +157,31 @@ If the live API is unreachable the server serves **clearly-labeled sample
 data** (badge in the header) so the experience can still be reviewed — it
 never pretends sample numbers are real.
 
+## How Solana is used
+
+Solana is not a label on ABYSS — it is the entire population and the
+on-chain truth behind every creature:
+
+- **The population is Solana.** Every creature is a token from the
+  `solana-ecosystem` category: the ocean is the Solana long tail itself
+  (ranks ~100–1000+), and depth is set by each token's Solana market-cap
+  rank.
+- **On-chain pool data.** For each enriched creature the server resolves
+  the token's Solana contract address (`GET /coins/{id}`, platforms) and
+  pulls its live pools from CoinGecko's on-chain (GeckoTerminal) endpoints
+  for the `solana` network (`GET /onchain/networks/solana/tokens/{address}/pools`):
+  top pool by liquidity, DEX, reserve in USD, and 24h pool volume. That
+  pool liquidity feeds the Death Watch risk score (thin pools raise the
+  risk) and is shown in the data panel with GeckoTerminal attribution.
+- **Death is a Solana fact.** A creature becomes a fossil when its Solana
+  market volume collapses to near zero while it is still listed — the
+  Trench is the graveyard of Solana long-tail tokens that lost their
+  market, verified from real daily snapshots, not from a price feed alone.
+- **No wallet, no transaction, no program** — ABYSS is a read-only
+  observatory by design: it reads Solana on-chain data through CoinGecko's
+  on-chain endpoints and shows it, it never asks a visitor to connect,
+  sign, or pay.
+
 ## Attribution & brand compliance
 
 ABYSS follows CoinGecko's official
@@ -170,10 +225,9 @@ Daily poster: `GET /report` (HTML) and `GET /report.svg` (image).
 
 ## Deployment
 
-The public URL is a **temporary Cloudflare Worker deployment**
-(`wrangler deploy --temporary`, no account): it stays live for 60 minutes
-unless the throwaway account is claimed — claiming it (one click on the
-claim link by the project owner) makes it permanent. Everything needed to
+The public URL is a **claimed, permanent Cloudflare Worker deployment**
+(`wrangler deploy --temporary`, claimed 9 Dec 2026 by the project owner —
+the claim makes the throwaway account permanent). Everything needed to
 redeploy is in the repo:
 
 ```bash
@@ -188,3 +242,13 @@ local `.env` — verified absent from the page source, all JS, and every API
 response on the public URL. The self-hosted `server.js` edition is the
 full-fidelity version (36 history-enriched creatures, 35 with pool data,
 real daily snapshots).
+
+## Demo video
+
+84 seconds, 24 fps, deterministic frame-stepped capture of the live app
+(Death Watch, Sonar Ping with Rex, data panel, Expedition Journal, Fossil
+Time Machine, Daily Deep Dive, end card with the live URL).
+
+- X (build-in-public quote of the @coingecko_api announcement): link
+  updated with the live post URL after the current repost lands.
+- YouTube (unlisted): link added here once the upload finishes.
