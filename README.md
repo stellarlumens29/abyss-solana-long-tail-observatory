@@ -254,4 +254,7 @@ Time Machine, Daily Deep Dive, end card with the live URL).
   v9 (292 words), live app URL, public repo URL, @coingecko_api +
   @Superteam tags, demo video attached and playing. Verified live 9 Dec
   2026 ~21:05 WIB.
-- YouTube (unlisted): link added here once the upload finishes.
+- YouTube (unlisted): <https://youtube.com/watch?v=sj_cF5ihXD0> —
+  uploaded 9 Dec 2026, title and description verified live. Custom
+  thumbnail `abyss-youtube-thumbnail-v3.png` (WHICH TOKEN DIES NEXT?)
+  available in the submission package if the founder wants to set it.
