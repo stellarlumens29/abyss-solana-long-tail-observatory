@@ -5,10 +5,9 @@ hackathon (1–15 December 2026).
 
 **▶ Live app: <https://abyss-observatory.lead-chrysanthemum-7b6.workers.dev>**
 (permanent Cloudflare Worker deployment, claimed 9 Dec 2026 — see *Deployment* below)
-**Demo video (84 s):** posted on X as the build-in-public quote of the
-@coingecko_api announcement — link updated with the live post URL after
-the current repost lands; a YouTube (unlisted) link is added below once
-uploaded.
+**Demo video (150 s):** posted on X as the build-in-public quote of the
+@coingecko_api announcement, and on YouTube (unlisted) — rebuilt 9 Dec
+2026 with the Screener plus all 8 new features, see *Demo video* below.
 **User guide (Bahasa Indonesia):** `cara-pakai-abyss.md` in the submission package,
 plus an in-app **? HOW TO USE** panel narrated by Gekko.
 
@@ -245,16 +244,20 @@ real daily snapshots).
 
 ## Demo video
 
-84 seconds, 24 fps, deterministic frame-stepped capture of the live app
-(Death Watch, Sonar Ping with Rex, data panel, Expedition Journal, Fossil
-Time Machine, Daily Deep Dive, end card with the live URL).
+150 seconds, 24 fps, deterministic frame-stepped capture of the live app
+(Screener with all 10 nets, Death Watch, search, alarms, compare, track
+record, share links, new arrivals, lite mode, Indonesian/English toggle,
+Sonar Ping with Rex, data panel, Expedition Journal, Fossil Time Machine,
+Daily Deep Dive, end card with the live URL).
 
 - X (build-in-public quote of the @coingecko_api announcement):
   <https://x.com/stellarlumens29/status/2130664433248805182> — caption
   v9 (292 words), live app URL, public repo URL, @coingecko_api +
   @Superteam tags, demo video attached and playing. Verified live 9 Dec
-  2026 ~21:05 WIB.
-- YouTube (unlisted): <https://youtube.com/watch?v=sj_cF5ihXD0> —
-  uploaded 9 Dec 2026, title and description verified live. Custom
-  thumbnail `abyss-youtube-thumbnail-v3.png` (WHICH TOKEN DIES NEXT?)
-  available in the submission package if the founder wants to set it.
+  2026 ~21:05 WIB. (X post still carries the earlier 84 s cut; the
+  full 150 s cut is on YouTube.)
+- YouTube (unlisted): <https://youtube.com/watch?v=TIh2ec3PNi0> —
+  uploaded 10 Dec 2026, title and description verified live 10 Dec
+  2026 ~05:24 WIB. Custom thumbnail
+  `abyss-youtube-thumbnail-v3.png` (WHICH TOKEN DIES NEXT?) available
+  in the submission package if the founder wants to set it.
